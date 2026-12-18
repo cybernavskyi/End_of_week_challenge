@@ -83,6 +83,11 @@ export function readySheet(sheet: Sheet): void {
   timer = setTimeout(remove, 2 * STALE_MS);
 }
 
+/** Takes a readied sheet out of the page again, if one is there. */
+export function clearSheet(): void {
+  cleanUp?.();
+}
+
 /** Saves the sheet as an SVG file. */
 export function saveSvg(sheet: Sheet, filename: string): void {
   const file = `<?xml version="1.0" encoding="UTF-8"?>\n${sheet.svg}\n`;

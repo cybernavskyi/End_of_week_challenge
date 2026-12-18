@@ -11,6 +11,11 @@ export interface Derived {
   readonly tree: FaceTree | null;
   /** Faces that lie over another in the flat net. */
   readonly overlapping: ReadonlySet<number>;
+  /**
+   * Joined edges that may not be cut now, because a piece would fall off. Empty before the first
+   * cut, and empty once the cuts make a net: then every joined edge is a fold.
+   */
+  readonly blocked: ReadonlySet<number>;
 }
 
 export type TapResult = 'cut' | 'rejoined' | 'refused';
@@ -45,7 +50,13 @@ export function createStore(initial: AppState, rng: Rng): Store {
     const solid = getSolid(state.solidId);
     const tree = buildTree(solid, state.cuts);
     const overlapping = tree ? overlappingFaces(flattenNet(solid, tree)) : NONE;
-    derived = { solid, needed: cutsNeeded(solid), tree, overlapping };
+    let blocked = NONE;
+    if (tree === null && state.cuts.size > 0) {
+      const found = new Set<number>();
+      for (const edge of solid.edges) if (!state.cuts.has(edge.id) && !canCut(solid, state.cuts, edge.id)) found.add(edge.id);
+      blocked = found;
+    }
+    derived = { solid, needed: cutsNeeded(solid), tree, overlapping, blocked };
     derivedFor = { solidId: state.solidId, cuts: state.cuts };
     return derived;
   };

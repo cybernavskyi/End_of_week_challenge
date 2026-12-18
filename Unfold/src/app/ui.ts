@@ -16,6 +16,8 @@ export interface Ui {
   tapped(result: TapResult): void;
   /** Show a passing note in the status line. */
   say(text: string, tone: 'plain' | 'good' | 'warn'): void;
+  /** Draw the controls again from the store: something outside it changed. */
+  refresh(): void;
 }
 
 const el = <T extends HTMLElement>(id: string): T => {
@@ -91,7 +93,8 @@ export function faceCensus(solid: Solid): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? '');
 }
 
-export function mountUi(store: Store, tools: SheetTools): Ui {
+/** `busy` is true while a ready-made net is still being cut: the status line then holds still. */
+export function mountUi(store: Store, tools: SheetTools, busy: () => boolean = () => false): Ui {
   const status = el<HTMLParagraphElement>('status');
   const fact = el<HTMLParagraphElement>('fact');
   const chips = el<HTMLDivElement>('solids');
@@ -206,7 +209,9 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
     let tone = 'plain';
     // a passing note is about the state it was said in
     if (note && (note.solidId !== state.solidId || note.cuts !== state.cuts)) note = null;
-    if (note && note.until > performance.now()) {
+    if (busy()) {
+      text = `Cutting the ${name}.`;
+    } else if (note && note.until > performance.now()) {
       text = note.text;
       tone = note.tone;
     } else if (open && d.overlapping.size > 0) {
@@ -221,7 +226,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
     } else if (state.cuts.size === 0) {
       text = `Tap an edge to cut it. ${d.needed} cuts open the ${name}.`;
     } else {
-      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}. Dim edges cannot be cut now.`;
+      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}.${d.blocked.size > 0 ? ' Faint edges cannot be cut now.' : ''}`;
     }
     if (status.textContent !== text) status.textContent = text;
     status.dataset.tone = tone;
@@ -273,6 +278,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
 
   return {
     say,
+    refresh: render,
     tapped(result) {
       if (result !== 'refused') {
         note = null;

@@ -21,7 +21,7 @@ import { createLines, createNeonMaterial, createSegments, type Segments } from '
 export const JOINED = new Color(0x3df5ff);
 export const CUT = new Color(0xff3df0);
 /** How bright a joined edge that may not be cut is drawn, against one that may. */
-const BLOCKED_DIM = 0.4;
+const BLOCKED_DIM = 0.16;
 
 const FACE_VERTEX = /* glsl */ `
 attribute float aInner;

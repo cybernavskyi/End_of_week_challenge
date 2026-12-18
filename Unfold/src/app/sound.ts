@@ -38,6 +38,9 @@ export function createSound(): Sound {
   let noise: AudioBuffer | null = null;
   /** When the last snip was played, in the context's seconds: a run of cuts must not pile up. */
   let lastSnip = -1;
+  /** When the context was made, by the page's clock: it needs a moment to start running. */
+  let madeAt = 0;
+  const LEVEL = 0.8;
 
   /** The context, running, or null when muted or not available. */
   const audio = (): { ctx: AudioContext; master: GainNode } | null => {
@@ -51,10 +54,14 @@ export function createSound(): Sound {
         return null;
       }
       master = ctx.createGain();
-      master.gain.value = 0.8;
+      master.gain.value = LEVEL;
       master.connect(ctx.destination);
+      madeAt = performance.now();
     }
     if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+    // A sound scheduled on a context that is not running would wait and play later, out of
+    // place. A context just made is given half a second to start.
+    if (ctx.state !== 'running' && performance.now() - madeAt > 500) return null;
     return master ? { ctx, master } : null;
   };
 
@@ -102,6 +109,13 @@ export function createSound(): Sound {
     source.stop(t + length + 0.02);
   };
 
+  // The context is made or woken at a gesture, so that a sound scheduled a moment later from a
+  // timer (a net being cut edge by edge) finds it running. Safari starts audio only from one.
+  const wake = (): void => {
+    audio();
+  };
+  for (const type of ['pointerup', 'click', 'keydown'] as const) window.addEventListener(type, wake, { capture: true, passive: true });
+
   const chord = (steps: readonly number[], gap: number): void => {
     steps.forEach((s, i) => {
       tone(note(220, s), i * gap, 0.5, 0.09, 'triangle');
@@ -137,7 +151,8 @@ export function createSound(): Sound {
       } catch {
         // no storage
       }
-      if (next && ctx && ctx.state === 'running') void ctx.suspend().catch(() => undefined);
+      // by level, not by suspending: what is already scheduled must not wait and play later
+      if (ctx && master) master.gain.setValueAtTime(next ? 0 : LEVEL, ctx.currentTime);
     },
   };
 }

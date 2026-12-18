@@ -59,16 +59,28 @@ export interface Performer {
   cancel(): void;
 }
 
-/** `instant` is asked at each play: true means make the cuts at once (reduced motion). */
-export function createPerformer(store: Store, instant: () => boolean): Performer {
+/**
+ * `instant` is asked at each play: true means make the cuts at once (reduced motion).
+ * `openness` says how far open the solid is drawn now, 0 to 1: the cutting of a new net is paced
+ * so that an old net has folded shut before the last cut opens the new one.
+ * `idle` is called whenever a show ends, finished or stopped, so the page can say so.
+ */
+export function createPerformer(
+  store: Store,
+  instant: () => boolean,
+  openness: () => number = () => 0,
+  idle: () => void = () => undefined,
+): Performer {
   let timer = 0;
   /** The cuts this performer last set; anything else in the store means someone else acted. */
   let expected: Cuts | null = null;
 
   const stop = (): void => {
+    const was = expected !== null;
     window.clearTimeout(timer);
     timer = 0;
     expected = null;
+    if (was) idle();
   };
 
   return {
@@ -81,8 +93,11 @@ export function createPerformer(store: Store, instant: () => boolean): Performer
         store.load(solidId, cuts);
         return;
       }
-      const gap = showLength(order.length) / order.length;
+      const open = Math.max(0, Math.min(1, openness()));
+      const gap = Math.max(showLength(order.length), 550 * open) / order.length;
       let made = new Set<number>();
+      // busy from before the first load, so the page says "cutting" from the start
+      expected = made;
       store.load(solidId, made);
       expected = store.get().cuts;
       let next = 0;
@@ -99,17 +114,16 @@ export function createPerformer(store: Store, instant: () => boolean): Performer
         if (due > next) {
           made = new Set(made);
           while (next < due) made.add(order[next++]!);
+          // the last cut is loaded with the show already over, so whoever listens sees it finished
+          if (next >= order.length) stop();
           store.load(solidId, made);
+          if (next >= order.length) return;
           expected = store.get().cuts;
-        }
-        if (next >= order.length) {
-          stop();
-          return;
         }
         timer = window.setTimeout(step, gap);
       };
-      // a beat first, so a solid that was open is seen to start closing
-      timer = window.setTimeout(step, 140);
+      // a beat first, longer when a net is open, so that it is seen to start closing
+      timer = window.setTimeout(step, 140 + 400 * open);
     },
   };
 }

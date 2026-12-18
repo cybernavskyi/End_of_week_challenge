@@ -9,8 +9,8 @@ import { createSound } from './app/sound';
 import { type Store, createStore } from './app/store';
 import { mountUi } from './app/ui';
 import { type AppState, type Paper, type Sheet, type View } from './contracts';
-import { canCut, classicCuts, randomCuts, seededRng } from './core';
-import { PRINT_HOST_ID, buildSheet, printSheet, readySheet, saveSvg } from './print';
+import { classicCuts, randomCuts, seededRng } from './core';
+import { buildSheet, clearSheet, printSheet, readySheet, saveSvg } from './print';
 import { createView } from './view';
 
 /** Letter where it is the usual paper, A4 everywhere else. */
@@ -33,12 +33,28 @@ const store = createStore(initial, rng);
 // Classic, Shuffle and the gallery cut the solid one edge after another (plans/T09-scissors.md):
 // the controls get a store whose ready-made nets go through the performer.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const performer = createPerformer(store, () => reducedMotion.matches);
+/** Set once the controls exist: redraws them when a net has finished being cut, or was stopped. */
+let showIdle = (): void => undefined;
+const performer = createPerformer(
+  store,
+  () => reducedMotion.matches,
+  () => view?.currentFold() ?? 0,
+  () => showIdle(),
+);
 const staged: Store = {
   ...store,
   classic: () => performer.play(store.get().solidId, classicCuts(store.derived().solid)),
   shuffle: () => performer.play(store.get().solidId, randomCuts(store.derived().solid, rng)),
   load: (solidId, cuts) => performer.play(solidId, cuts),
+  // these two stop a net that is still being cut, even before its first cut has landed
+  reset: () => {
+    performer.cancel();
+    store.reset();
+  },
+  setSolid: (id) => {
+    performer.cancel();
+    store.setSolid(id);
+  },
 };
 if (fromAddress && fromAddress.cuts.size > 0) store.load(fromAddress.solidId, fromAddress.cuts);
 
@@ -55,12 +71,14 @@ const currentSheet = (): Sheet | null => {
   const state = store.get();
   return buildSheet(store.derived().solid, state.cuts, { paper: state.paper, style: state.style });
 };
-const plainUi = mountUi(staged, { build: currentSheet, print: printSheet, save: saveSvg });
+const plainUi = mountUi(staged, { build: currentSheet, print: printSheet, save: saveSvg }, () => performer.busy());
 
 // Sound follows the store, so a cut sounds the same from a tap, a key or the gallery.
 const sound = createSound();
+showIdle = plainUi.refresh;
 const ui: typeof plainUi = {
   say: plainUi.say,
+  refresh: plainUi.refresh,
   tapped(result) {
     if (result === 'refused') sound.refused();
     plainUi.tapped(result);
@@ -114,27 +132,10 @@ const writeAddress = (): void => {
   }
 };
 
-// The joined edges that may not be cut now, so the view can dim them. None once the cuts make a
-// net: then every joined edge is a fold, and the folds keep their colour.
-let blockedFor: { solidId: string; cuts: ReadonlySet<number> } | null = null;
-let blocked: ReadonlySet<number> = new Set();
-const blockedEdges = (): ReadonlySet<number> => {
-  const state = store.get();
-  if (blockedFor && blockedFor.solidId === state.solidId && blockedFor.cuts === state.cuts) return blocked;
-  const d = store.derived();
-  const next = new Set<number>();
-  if (d.tree === null && state.cuts.size > 0) {
-    for (const edge of d.solid.edges) if (!state.cuts.has(edge.id) && !canCut(d.solid, state.cuts, edge.id)) next.add(edge.id);
-  }
-  blocked = next;
-  blockedFor = { solidId: state.solidId, cuts: state.cuts };
-  return blocked;
-};
-
 const draw = (): void => {
   const state = store.get();
   const d = store.derived();
-  view?.setState({ solid: d.solid, cuts: state.cuts, tree: d.tree, fold: state.fold, overlapping: d.overlapping, blocked: blockedEdges() });
+  view?.setState({ solid: d.solid, cuts: state.cuts, tree: d.tree, fold: state.fold, overlapping: d.overlapping, blocked: d.blocked });
   window.clearTimeout(addressTimer);
   addressTimer = window.setTimeout(writeAddress, 150);
 };
@@ -161,10 +162,11 @@ if (view) {
 }
 
 // The browser's own Print (Ctrl+P, the menu, Share on a phone) prints the sheet too, when there is one.
+// Always from the state on screen: a sheet left in the page by an earlier print may be stale.
 window.addEventListener('beforeprint', () => {
-  if (document.getElementById(PRINT_HOST_ID)) return;
   const sheet = currentSheet();
   if (sheet) readySheet(sheet);
+  else clearSheet();
 });
 
 // For the smoke test only: what the page thinks is going on.

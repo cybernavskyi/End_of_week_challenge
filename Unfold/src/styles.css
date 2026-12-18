@@ -265,6 +265,10 @@ button.primary {
   margin-top: 10px;
 }
 
+.sheet summary + .row.two {
+  margin-top: 0;
+}
+
 /* solid chips */
 .chips {
   display: grid;
@@ -426,7 +430,7 @@ button.primary {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: min(300px, 32vh);
+  max-height: min(300px, 24vh);
   background: #fff;
   border-radius: 2px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
@@ -488,7 +492,10 @@ button.primary {
 /* the about dialog */
 .about {
   width: min(520px, calc(100vw - 28px));
-  padding: 20px 22px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px 22px 0;
   border: 1px solid rgba(255, 61, 240, 0.5);
   border-radius: 14px;
   background: var(--panel);
@@ -523,9 +530,14 @@ button.primary {
   font-size: 13px;
 }
 
+/* Close stays in sight at the bottom of a dialog that has to scroll */
 .about form {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
+  padding: 10px 0 16px;
+  background: linear-gradient(180deg, transparent, var(--panel) 30%);
 }
 
 .about form button {
@@ -618,6 +630,13 @@ button.primary {
 @media (min-width: 1400px) {
   .app {
     grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+@media (max-width: 340px) {
+  .status {
+    font-size: 12px;
+    padding: 5px 10px;
   }
 }
 
