@@ -92,3 +92,18 @@ Chrome on Android.
 - While a net folds, faces can pass through each other and through the floor; only the flat net is tested for
   overlap.
 - The star polyhedra are left out, by design: nine convex solids were agreed for this build.
+
+## How it was made
+
+Unfold was built in one sitting by Claude Code for the End of week challenge, from seven answers the operator gave
+at the start (the build, its size, the platform, the look, the solids, how cutting works, how it prints) and with
+no check-ins after them. The main session, on Claude Fable 5.2, wrote the design and the geometry core and the
+page's controls, and directed subagents on the same model, each working only inside its own paths from a plan in
+[plans/](plans/): one tested the core against known answers, one built the 3D view, one the printed sheet, one the
+gallery of nets, and two more reviewed the code and used the page as a visitor would.
+
+Two things went wrong with the run itself, neither with lasting effect. The session edited its working notes
+with an inline shell command whose text contained backticks; the shell ran the backticked words as commands and the
+notes were committed with those words missing. It was seen at once, the files were corrected and the still-local
+commit amended (INC-20261218-002). A subagent left a stray empty file and a hung test run, and cleaned up both
+before it reported (INC-20261218-001).

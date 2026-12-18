@@ -600,3 +600,4 @@
 | EOWC-CHG-20261218-005 | Unfold: the 3D view (glass faces, neon edges, fold animation, orbit, tap-an-edge picking). |
 | EOWC-CHG-20261218-006 | Unfold: the page (store, address, controls, sheet panel), the smoke test, and the gallery of nets. |
 | EOWC-CHG-20261218-007 | Unfold: first version in the manifest, with its README, pictures, clip and third-party notice. |
+| EOWC-DOC-20261218-008 | Unfold: how it was made, with the two incidents of the run so far. |
