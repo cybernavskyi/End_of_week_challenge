@@ -597,3 +597,4 @@
 | EOWC-CHG-20261218-002 | Unfold: toolchain, contracts and the geometry core (nine solids, cuts, unfolding, nets). |
 | EOWC-CHG-20261218-003 | Unfold: the printed sheet (glue tabs, page fit, SVG in two styles, print and save). |
 | EOWC-CHG-20261218-004 | Unfold: 313 tests of the core against known answers, and the two hardening fixes they asked for. |
+| EOWC-CHG-20261218-005 | Unfold: the 3D view (glass faces, neon edges, fold animation, orbit, tap-an-edge picking). |
