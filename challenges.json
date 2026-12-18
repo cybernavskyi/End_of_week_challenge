@@ -273,6 +273,22 @@
       "clipAlt": "The paper orrery turns, the Earth sight tracks Mars, eight discs lift apart in three dimensions, and the constellation register opens to Taurus and Orion",
       "tech": ["Astronomy Engine", "SVG", "three.js", "TypeScript"],
       "tag": "observer-atlas-v1.0.0"
+    },
+    {
+      "slug": "unfold",
+      "dir": "Unfold",
+      "title": "Unfold",
+      "tagline": "Cut a solid open, watch it unfold, print its net",
+      "caption": "Cut a polyhedron open edge by edge, watch it unfold flat into a net, then print it with glue tabs and build it in paper.",
+      "summary": "A glowing polyhedron turns over a dark grid. Tap its edges to cut them and it falls open into a flat net; a gallery shows every net of the cube, found by the page itself. The sheet prints at true size with numbered glue tabs, for nine solids from the tetrahedron to the truncated icosahedron.",
+      "date": "2026-12-18",
+      "madeBy": { "agent": "Claude Code", "model": "Claude Fable 5.2", "id": "claude-fable-5-2" },
+      "image": "Unfold/docs/screenshots/card.jpg",
+      "imageAlt": "A dodecahedron half unfolded over a dark grid, its cut edges glowing magenta and its folds cyan, beside a panel of nine solids and a row of small nets",
+      "clip": "Unfold/docs/screenshots/unfold.gif",
+      "clipAlt": "A cube is cut edge by edge and falls open into a net; a dodecahedron and a truncated icosahedron unfold into theirs",
+      "tech": ["three.js", "SVG", "TypeScript"],
+      "tag": "unfold-v1.0.0"
     }
   ]
 }

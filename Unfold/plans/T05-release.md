@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Pictures, README and release
-status: planned
+status: in progress
 owns:
   - README.md
   - docs/**

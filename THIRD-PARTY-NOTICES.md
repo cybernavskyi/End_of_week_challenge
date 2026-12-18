@@ -1,6 +1,6 @@
 # Third-party notices
 
-The built site contains three.js (in Cascade, Wheelwork, Loom, Muon Hunt and Keylight), in Wheelwork also fflate and earcut, in Endpaper earcut, and in Afterglow, Ergosphere and Muon Hunt Preact, @preact/signals and @preact/signals-core. Their licence texts are reproduced below as the libraries ship them. The builds' own licence is in [LICENSE](LICENSE).
+The built site contains three.js (in Cascade, Wheelwork, Loom, Muon Hunt, Keylight and Unfold), in Wheelwork also fflate and earcut, in Endpaper earcut, and in Afterglow, Ergosphere and Muon Hunt Preact, @preact/signals and @preact/signals-core. Their licence texts are reproduced below as the libraries ship them. The builds' own licence is in [LICENSE](LICENSE).
 
 Drumhead ships no third-party code, fonts or images. Its reference eigenvalues and the geometry of its isospectral drums are taken, as published facts with citation, from T. A. Driscoll, "Eigenmodes of isospectral drums", SIAM Review 39 (1997) 1-17 (Table 3.1 and Figure 1.1), and its free square plate reference values from R. Porter, "Eigenfrequencies and eigenmodes for a thin rectangular elastic plate with free edges", technical report, University of Bristol (2017), Table 1.
 
@@ -433,3 +433,7 @@ The Dated Eyepiece compares Venus against five geocentric JPL Horizons samples. 
 The optional Orrery in Relief uses three.js 0.187.0 under the MIT License, copyright 2010-2026 the three.js authors. Its full licence ships in ObserverAtlas/public/credits/three.txt. The walnut tabletop texture is original to this edition.
 
 The illustrated register uses traditional figures alongside modern IAU regions derived from Astronomy Engine. The planetary direction table, retrograde catalogue and Saturn ring study identify their independent JPL Horizons samples in the build's references folders. Saturn pole and radii use the NAIF planetary constants and NASA Planetary Data System ring tables. The downloadable reference ZIP includes the filtered HYG catalogue under CC BY-SA 4.0 with the full licence. Its routine, sample units and source-file checksums travel with the data.
+
+## Unfold
+
+Unfold ships three.js 0.187.0, with the fat-line classes from its examples folder, under the MIT licence reproduced above, and no fonts, images, data or sound. Its solids are built from their published corner coordinates, and its counts of the ways to cut each solid open are computed by its own code with Kirchhoff's matrix-tree theorem. That every net of a Platonic solid is free of overlap, which its tests rely on, is a result of T. Horiyama and W. Shoji, "Edge unfoldings of Platonic solids never overlap", CCCG 2011.
