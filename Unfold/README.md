@@ -120,6 +120,8 @@ Chrome on Android; how the sounds sound, which nobody has heard.
   keys in testing; closing the solid reaches it.
 - The solid can be turned and zoomed (within limits) but not moved sideways, and there is no button to reset the
   view.
+- A violet edge on the far side of the solid is too faint to tell from its neighbours, though the status line
+  still mentions it.
 - With no net open, the browser's own Print prints the page as it looks, not a sheet.
 - The star polyhedra are left out, by design: nine convex solids were agreed for this build.
 
@@ -131,7 +133,7 @@ no check-ins after them. The main session, on Claude Fable 5.2, wrote the design
 page's controls, and directed subagents on the same model, each working only inside its own paths from a plan in
 [plans/](plans/): one tested the core against known answers, one built the 3D view, one the printed sheet, one the
 gallery of nets, one the keyboard cutting and the hint. Five more built nothing: two reviewed the code, two used the
-page as a visitor would, and one went over the finished build before release. The first version was listed and
+page as a visitor would, and one went over the finished build before release and found nothing to hold it. The first version was listed and
 passed the repository's gate about an hour in; the rest of the sitting went on the gallery, the keyboard, the
 sounds, the cutting shown edge by edge, and the fixes those five asked for.
 
@@ -144,3 +146,48 @@ with an inline shell command whose text contained backticks; the shell ran the b
 notes were committed with those words missing. It was seen at once, the files were corrected and the still-local
 commit amended (INC-20261218-002). A subagent left a stray empty file and a hung test run, and cleaned up both
 before it reported (INC-20261218-001).
+
+## Build cost
+
+What the build took, from Claude Code's own records of the session: the transcripts of the main session and of every
+subagent, summed by [`tools/build-cost.mjs`](../tools/build-cost.mjs). The run started on 18 December 2026 at 04:27
+Pacific. These figures stop at 06:24 Pacific, when this section was written; the release commit, the release gate,
+the tag, the push, the check of the live site and the closing report came after it and are not counted.
+
+| | |
+|---|---|
+| Elapsed, wall clock | 1 h 57 min |
+| Model time, summed over all agents (several ran in parallel) | about 3 h 56 min: 1 h 57 min of main session and 1 h 59 min of subagents |
+| Model | Claude Fable 5.2 (`claude-fable-5-2`) for the main session, which wrote the design, and for all ten subagents. Fable has a limit of its own on this account; it was not reached |
+| API responses | 438 |
+| Output tokens | 847,683 |
+| Input tokens: uncached / written to cache / read from cache | 884 / 2,379,483 / 99,423,285 |
+| Cost at API prices, as metered by Claude Code | $80.66 |
+| The account's weekly meter (all models) | 74% at the start, 81% when this was written |
+| Allowance given | all of what was left of the week: 26 points, and 3 h 33 min to the reset. The reset, not the allowance, set the end: about 7 points were used |
+
+| Agent | Model | API responses | Output | Cache writes | Cache reads | Ran for |
+|---|---|---:|---:|---:|---:|---|
+| Main session (seven questions, design, core, page, sounds, direction, release) | `claude-fable-5-2` | 186 | 278,566 | 505,015 | 64,802,551 | 04:27 to 06:24 |
+| T01 tests of the geometry core | `claude-fable-5-2` | 21 | 68,580 | 164,222 | 2,566,767 | 15 min |
+| T02 the 3D view | `claude-fable-5-2` | 34 | 93,474 | 207,765 | 5,209,264 | 20 min |
+| T03 the printed sheet | `claude-fable-5-2` | 21 | 60,732 | 173,719 | 2,608,627 | 10 min |
+| T06 the gallery of nets | `claude-fable-5-2` | 23 | 45,887 | 142,737 | 2,824,423 | 8 min |
+| T07 keyboard cutting, the hint, view fixes | `claude-fable-5-2` | 29 | 74,756 | 189,137 | 4,437,067 | 16 min |
+| First code review | `claude-fable-5-2` | 20 | 49,406 | 182,974 | 2,823,772 | 11 min |
+| First visitor pass | `claude-fable-5-2` | 40 | 57,629 | 211,599 | 5,759,355 | 12 min |
+| Second code review | `claude-fable-5-2` | 15 | 38,206 | 169,736 | 1,685,034 | 8 min |
+| Second visitor pass | `claude-fable-5-2` | 31 | 43,349 | 228,570 | 4,410,713 | 10 min |
+| Release regression pass | `claude-fable-5-2` | 18 | 37,098 | 204,009 | 2,295,712 | 9 min |
+
+How to read these:
+
+- **The dollar figure is an estimate, not a bill.** It is what Claude Code metered for the session at API prices;
+  the work ran on a subscription.
+- **The weekly meter is the account's**, not the build's alone, so the 7 points are an upper bound on what this
+  build used if other sessions ran in those two hours.
+- **How long each subagent ran** is the time Claude Code reported when it finished, not a span read from its
+  transcript.
+- **Not counted:** the machine's own work (the GPU, the unit and smoke test runs in three browser engines, the two
+  runs of the repository's gate, ffmpeg), the GitHub Actions run that deploys the site, and everything after
+  06:24 as said above.

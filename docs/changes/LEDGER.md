@@ -607,3 +607,5 @@
 | EOWC-FIX-20261218-012 | Unfold: fixes from a second code review and a second visitor pass (print, sound, the cutting show, faint uncuttable edges, help and sheet layout). |
 | EOWC-CHG-20261218-013 | Unfold: the smoke test checks printing; final pictures and clip; README with verification, limits and incidents. |
 | EOWC-FIX-20261218-014 | Unfold: edges that cannot be cut are violet, not dimmed cyan; pictures and clip retaken. |
+| EOWC-FIX-20261218-015 | Unfold: a new ready-made net waits until the old one is drawn shut; Home and End on the solid chips. |
+| EOWC-REL-20261218-016 | Release Unfold: cut a solid open, watch it unfold, print its net. |
