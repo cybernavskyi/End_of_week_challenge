@@ -605,3 +605,4 @@
 | EOWC-CHG-20261218-010 | Unfold build-out: ready-made nets are cut edge by edge in scissor order; new pictures and clip; README brought up to date. |
 | EOWC-CHG-20261218-011 | Unfold: tests of the store, face counts by shape in the panel, why V - 1 in the help, design document brought up to date. |
 | EOWC-FIX-20261218-012 | Unfold: fixes from a second code review and a second visitor pass (print, sound, the cutting show, faint uncuttable edges, help and sheet layout). |
+| EOWC-CHG-20261218-013 | Unfold: the smoke test checks printing; final pictures and clip; README with verification, limits and incidents. |

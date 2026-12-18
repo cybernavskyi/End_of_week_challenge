@@ -5,7 +5,8 @@
 //          Classic opens the solid and the drawn fold follows; the sheet preview has one polygon
 //          per face; the address restores the net after a reload; a cut edge rejoins; Shuffle,
 //          the other solids, the fold slider, the paper and style switches, Save SVG, the
-//          gallery of nets, the link button, the sound button.
+//          gallery of nets, the link button, the sound button, Print (with the print window
+//          stood in for) and the sheet alone in print media.
 //          Phone (390 x 844, touch): nothing overflowing sideways, the stage keeps its height, a
 //          finger tap cuts an edge, Classic opens, the sheet panel opens. No WebGL: the plain
 //          message, no page error, and the sheet still builds. Everything is read through
@@ -283,6 +284,38 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#save')]);
     const saved = await readFile(await download.path(), 'utf8');
     check(download.suggestedFilename() === 'unfold-cube-a4-neon.svg' && saved.includes('<svg') && (saved.match(/class="face"/g) ?? []).length === 6 && !/NaN|undefined/.test(saved), 'desktop: Save SVG gives a file with 6 faces');
+
+    // Print: the sheet alone, at the paper's size (the print window itself is stood in for)
+    await page.evaluate(() => {
+      window.__printed = 0;
+      window.print = () => {
+        window.__printed++;
+        window.dispatchEvent(new Event('beforeprint'));
+      };
+    });
+    await page.click('#print');
+    const printed = await page.evaluate(() => ({
+      calls: window.__printed,
+      hosts: document.querySelectorAll('#unfold-print-sheet').length,
+      faces: document.querySelectorAll('#unfold-print-sheet polygon.face').length,
+    }));
+    await page.emulateMedia({ media: 'print' });
+    const onPaper = await page.evaluate(() => {
+      const host = document.getElementById('unfold-print-sheet');
+      return {
+        app: getComputedStyle(document.querySelector('.app')).display,
+        host: host ? getComputedStyle(host).display : 'missing',
+        widthMm: host ? (host.getBoundingClientRect().width / 96) * 25.4 : 0,
+      };
+    });
+    await page.emulateMedia({ media: 'screen' });
+    check(
+      printed.calls === 1 && printed.hosts === 1 && printed.faces === 6 && onPaper.app === 'none' && onPaper.host === 'block' && Math.abs(onPaper.widthMm - 210) < 1,
+      `desktop: Print puts the sheet alone on an A4 page (${onPaper.widthMm.toFixed(1)} mm wide)`,
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.keyboard.press('Shift');
+    check((await page.locator('#unfold-print-sheet').count()) === 0, 'desktop: the printed sheet leaves the page at the next key or touch');
 
     // the address restores the net
     const address = page.url();

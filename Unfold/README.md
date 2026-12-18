@@ -76,7 +76,7 @@ load.
 
 ## What was verified
 
-- **The model, against known answers** (440 unit tests, Node): the corner, edge and face counts of all nine solids,
+- **The model, against known answers** (450 unit tests, Node): the corner, edge and face counts of all nine solids,
   every face regular and planar, the dihedral angles; that any V − 1 allowed cuts in any order make a net; that
   every fold is rigid and keeps the faces joined at their hinges; the overlap test against polygon clipping; the
   spanning-tree counts (16, 384, 384, 5,184,000, 5,184,000 and the four Archimedean ones, cross-checked through the
@@ -85,15 +85,18 @@ load.
 - **The sheet** (in the same tests): for all nine solids on both papers the drawing stays inside the margin, every
   cut edge has its number twice and one tab, and no tab of a classic net overlaps a face. Printed to PDF from
   headless Chromium, the sheet was one page of the paper's size with the cube's edge at its stated length.
-- **The built site, as a visitor meets it** (`npm run smoke`, 50 checks): the production build served from a
+- **The built site, as a visitor meets it** (`npm run smoke`, 52 checks): the production build served from a
   subfolder, in headless Chromium on the GPU, at desktop size and at phone size with touch, with reduced motion and
-  with WebGL switched off. The same checks pass in Playwright's Firefox and WebKit builds on Windows, except the
-  two that look at the picture after a resize in WebKit (see the limits).
-- **By two agents that built none of it.** One reviewed the code and confirmed its findings by running them: a
+  with WebGL switched off; among them that Print puts the sheet alone on a page of the paper's width (the print
+  window itself is stood in for). The same checks pass in Playwright's Firefox and WebKit builds on Windows,
+  except the two that look at the picture after a resize in WebKit (see the limits).
+- **By agents that built none of it**, twice over. Two code reviews confirmed their findings by running them: a
   canvas left blank by a resize, an address write that Safari refuses after 100 in ten seconds, the browser's own
-  Print giving an empty page. One used the page as a visitor at six screen sizes and in three engines: Print
-  below the fold on a desktop, a stage that changed size with every message on a phone, a slow press that did
-  nothing. Those were fixed, and the smoke test now checks for the ones it can.
+  Print giving an empty or a stale page, a sound that could wait on a sleeping audio context and play late. Two
+  passes used the page as a visitor would, at up to six screen sizes: Print below the fold on a desktop, a stage
+  that changed size with every message on a phone, a slow press that did nothing, a jump when one net replaced
+  another. What they found was fixed, except what is listed under the limits, and the smoke test now checks for
+  the ones it can.
 - **The page's own work per frame.** At phone size with Chromium's CPU slowed six times, cutting and opening
   the largest solid still drew a frame every 16.7 ms (95th percentile 16.8 ms, worst 67 ms). The graphics card was
   the build machine's, so this bounds the script, not a phone's GPU.
@@ -115,8 +118,11 @@ Chrome on Android; how the sounds sound, which nobody has heard.
   known; Chromium and Firefox do not.
 - From the keyboard, one edge of the open truncated icosahedron's classic net could not be reached with the arrow
   keys in testing; closing the solid reaches it.
-- The solid can be turned and zoomed but not moved sideways, and there is no button to reset the view; Shuffle
-  or choosing the solid again does.
+- The solid can be turned and zoomed (within limits) but not moved sideways, and there is no button to reset the
+  view.
+- Edges that cannot be cut at the moment are faint, and so are the edges seen through the glass, which can be
+  cut: the two can be mistaken for each other until a refused cut flashes.
+- With no net open, the browser's own Print prints the page as it looks, not a sheet.
 - The star polyhedra are left out, by design: nine convex solids were agreed for this build.
 
 ## How it was made
@@ -126,9 +132,16 @@ at the start (the build, its size, the platform, the look, the solids, how cutti
 no check-ins after them. The main session, on Claude Fable 5.2, wrote the design and the geometry core and the
 page's controls, and directed subagents on the same model, each working only inside its own paths from a plan in
 [plans/](plans/): one tested the core against known answers, one built the 3D view, one the printed sheet, one the
-gallery of nets, and two more reviewed the code and used the page as a visitor would.
+gallery of nets, one the keyboard cutting and the hint. Five more built nothing: two reviewed the code, two used the
+page as a visitor would, and one went over the finished build before release. The first version was listed and
+passed the repository's gate about an hour in; the rest of the sitting went on the gallery, the keyboard, the
+sounds, the cutting shown edge by edge, and the fixes those five asked for.
 
-Two things went wrong with the run itself, neither with lasting effect. The session edited its working notes
+Four things went wrong with the run itself, none with lasting effect on the build. Playwright's WebKit for
+Windows blanks any WebGL canvas that is resized; a visitor pass reported that as a possible blocker for iPhones, and
+about fifteen minutes went on showing that a bare test page does the same before the two checks concerned were
+switched off for that engine (INC-20261218-003). The gate of the first version was run while work went on in the
+same tree, so its clean-tree member was skipped; the release gate was run strict (INC-20261218-004). The session edited its working notes
 with an inline shell command whose text contained backticks; the shell ran the backticked words as commands and the
 notes were committed with those words missing. It was seen at once, the files were corrected and the still-local
 commit amended (INC-20261218-002). A subagent left a stray empty file and a hung test run, and cleaned up both

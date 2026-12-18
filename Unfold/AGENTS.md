@@ -46,10 +46,10 @@ updated by the task that first runs them.
 npm install                              # once, by T00 only (137 packages, about 12 s)
 npx tsc --noEmit -p tsconfig.json        # typecheck everything
 npx eslint <paths> --max-warnings 0      # lint your own paths while others are still writing
-npx vitest run [tests/unit/<folder>]     # unit tests, Node only (440 tests, about 1.4 s)
+npx vitest run [tests/unit/<folder>]     # unit tests, Node only (450 tests, about 1.4 s)
 npm run check                            # typecheck + lint + tests: what CI runs
 npm run build                            # dist/  (about 0.2 s; one 604 kB script, 158 kB gzipped)
-npm run smoke                            # dist/ under /unfold/ in GPU Chromium: 50 checks, about 30 s
+npm run smoke                            # dist/ under /unfold/ in GPU Chromium: 52 checks, about 30 s
 node scripts/smoke.mjs --engine firefox  # the same checks in Firefox or webkit (not part of the gate)
 node scripts/shots.mjs [--only card|views|sheets|clip]   # the README pictures and the clip frames
 node scripts/serve.mjs --dir <built folder> --port <port>   # a build under /unfold/, from a copy

@@ -69,4 +69,12 @@ The page itself: the store, the address, the controls and the wiring of view and
     screen so the row plainly goes on;
   - edges that cannot be cut now are passed to the view as `blocked` and drawn dimmer;
   - the smoke test checks that the picture survives a resize and that Print is in sight.
+- 2026-12-18, after the second review and the second visitor pass:
+  - `beforeprint` always readies the sheet of the state on screen and clears a stale one;
+  - Rejoin all and a solid chip stop a net that is still being cut, and the performer tells the
+    controls when a show ends (`Ui.refresh`), so the status line never stays on "Cutting";
+  - the edges that cannot be cut are worked out in the store (`Derived.blocked`); the status line
+    mentions them only when there are some, and says "Cutting the cube." while a net is being cut;
+  - the help dialog scrolls inside the screen with Close stuck to its bottom;
+  - the smoke test presses Print (the print window stood in for) and looks at print media.
 - 2026-12-18: the smoke test can run in Firefox and WebKit (`--engine`); the gate runs Chromium.

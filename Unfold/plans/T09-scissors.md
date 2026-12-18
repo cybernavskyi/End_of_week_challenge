@@ -40,4 +40,19 @@ who has not yet cut by hand sees what cutting is.
 
 ## Progress
 
+- [x] `src/app/perform.ts`, wired in `src/main.ts` through a store wrapper (`staged`); 4 unit tests.
+- [x] `scripts/smoke.mjs` and `scripts/shots.mjs` wait for `busy()`; the smoke test passes in
+  Chromium, Firefox and WebKit.
+- [x] Looked at as a burst of pictures: from closed, and with another net open.
+
 ## Decision log
+
+- 2026-12-18: when a net is already open the first cut waits longer (140 ms plus 400 ms times how
+  far open the solid is drawn) and the cutting lasts at least 550 ms times the same, so the old
+  net has folded shut before the last cut opens the new one. Without it a small solid jumped from
+  the old net half folded to the new one (second visitor pass).
+- 2026-12-18: the show ends just before its last cut is loaded, and the performer calls back when
+  a show ends or is stopped, so the status line and the smoke test see a finished state.
+- 2026-12-18: Rejoin all and a solid chip cancel a show even before its first cut (second review).
+- 2026-12-18: Classic pressed on a solid that already shows its classic net plays it again from
+  closed. Kept: it reads as a replay.
