@@ -1,7 +1,7 @@
 ---
 id: T00
 title: Foundation and core
-status: in progress
+status: done
 owns:
   - package.json
   - package-lock.json
@@ -17,6 +17,7 @@ owns:
   - src/contracts.ts
   - src/core/**
   - scripts/serve.mjs
+  - tests/unit/foundation.test.ts
 depends: []
 ---
 
@@ -43,11 +44,15 @@ other task calls (architecture 3) working.
 
 ## Progress
 
-- [ ] install
-- [ ] contracts
-- [ ] core
+- [x] install (137 packages)
+- [x] contracts
+- [x] core; foundation test 10 of 10, typecheck and lint clean
 
 ## Decision log
 
 - 2026-12-18: the orchestrator writes the core itself, before the builders start, so that the
   view and the sheet are written against working code, not against signatures alone.
+- 2026-12-18: T02 also owns `dev/view/**`, a dev page for the view, because the app did not exist
+  when the view was built.
+- 2026-12-18: `buildSheet` returns `Sheet | null` (null when the cuts are not a net); said in the
+  T03 brief, not in contracts.ts, which has only the `Sheet` type.
