@@ -19,8 +19,9 @@ const smooth = (x: number): number => {
 export function hingeProgress(fold: number, depth: number, maxDepth: number, stagger = DEFAULT_STAGGER): number {
   if (fold <= 0) return 0;
   if (fold >= 1) return 1;
-  const late = maxDepth > 1 ? (stagger * (depth - 1)) / (maxDepth - 1) : 0;
-  return smooth((fold - late) / (1 - stagger));
+  const s = Math.max(0, Math.min(0.9, stagger)); // at 1 nothing would be left to open in
+  const late = maxDepth > 1 ? (s * (depth - 1)) / (maxDepth - 1) : 0;
+  return smooth((fold - late) / (1 - s));
 }
 
 /**

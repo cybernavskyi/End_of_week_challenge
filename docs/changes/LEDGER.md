@@ -596,3 +596,4 @@
 | EOWC-DOC-20261218-001 | Unfold: the design (architecture, working rules, plans T00 to T05). |
 | EOWC-CHG-20261218-002 | Unfold: toolchain, contracts and the geometry core (nine solids, cuts, unfolding, nets). |
 | EOWC-CHG-20261218-003 | Unfold: the printed sheet (glue tabs, page fit, SVG in two styles, print and save). |
+| EOWC-CHG-20261218-004 | Unfold: 313 tests of the core against known answers, and the two hardening fixes they asked for. |

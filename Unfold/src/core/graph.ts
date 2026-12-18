@@ -35,14 +35,14 @@ export function isConnected(solid: Solid, cuts: Cuts): boolean {
 
 /** A cut is allowed when the edge is still joined and no piece falls off without it. */
 export function canCut(solid: Solid, cuts: Cuts, edgeId: number): boolean {
-  if (edgeId < 0 || edgeId >= solid.edges.length || cuts.has(edgeId)) return false;
+  if (!Number.isInteger(edgeId) || edgeId < 0 || edgeId >= solid.edges.length || cuts.has(edgeId)) return false;
   return reachable(solid, cuts, edgeId) === solid.faces.length;
 }
 
 /** The cuts make a net when the joined edges are a spanning tree of the faces. */
 export function isNet(solid: Solid, cuts: Cuts): boolean {
   if (cuts.size !== cutsNeeded(solid)) return false;
-  for (const e of cuts) if (e < 0 || e >= solid.edges.length) return false;
+  for (const e of cuts) if (!Number.isInteger(e) || e < 0 || e >= solid.edges.length) return false;
   return isConnected(solid, cuts);
 }
 
