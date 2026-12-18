@@ -5,7 +5,7 @@
 //          Classic opens the solid and the drawn fold follows; the sheet preview has one polygon
 //          per face; the address restores the net after a reload; a cut edge rejoins; Shuffle,
 //          the other solids, the fold slider, the paper and style switches, Save SVG, the
-//          gallery of nets, the link button.
+//          gallery of nets, the link button, the sound button.
 //          Phone (390 x 844, touch): nothing overflowing sideways, the stage keeps its height, a
 //          finger tap cuts an edge, Classic opens, the sheet panel opens. No WebGL: the plain
 //          message, no page error, and the sheet still builds. Everything is read through
@@ -40,6 +40,10 @@ const engineArg = process.argv.indexOf('--engine');
 const engineName = engineArg > 0 ? process.argv[engineArg + 1] : 'chromium';
 const engine = { chromium, firefox, webkit }[engineName];
 if (!engine) throw new Error('unknown engine');
+// Playwright's WebKit build for Windows shows any WebGL canvas empty once its drawing buffer has
+// been resized, a bare page that paints every frame included (observed 2026-12-18, WebKit 27.2),
+// so the two checks of the picture after a resize are not made there.
+const RESIZE_OK = !(engineName === 'webkit' && process.platform === 'win32');
 
 /** Decode an 8-bit RGB or RGBA PNG (what a screenshot is) to { width, height, channels, data }. */
 function decodePng(buffer) {
@@ -226,6 +230,16 @@ try {
     check(await waitFold(page, 1), 'desktop: the solid opens flat');
     check((await page.locator('#preview polygon.face').count()) === 6, 'desktop: the sheet preview has 6 faces');
     check((await page.locator('#print').isEnabled()) && (await page.locator('#save').isEnabled()), 'desktop: Print and Save SVG are on');
+    check(await page.locator('#print').evaluate((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'desktop: Print is in sight without scrolling');
+    // a window resize must not blank the canvas
+    if (RESIZE_OK) {
+      await page.setViewportSize({ width: 1180, height: 760 });
+      await page.waitForTimeout(400);
+      const afterResize = await neon(page);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      check(afterResize.cyan > 0.0005 && afterResize.magenta > 0.0005, 'desktop: the net is still drawn after the window changed size');
+    } else note('skipped: the picture after a resize (this engine build loses any WebGL canvas that is resized)');
     const sheet = await page.evaluate(() => {
       const s = window.__unfold.sheet();
       return s && { w: s.widthMm, h: s.heightMm, edge: s.edgeMm, tabs: s.tabCount, faces: s.faceCount, paper: s.paper, style: s.style };
@@ -323,6 +337,16 @@ try {
     );
     check(answered, 'desktop: the link button answers in the status line');
 
+    // the sound button: on by default, off when asked, and remembered
+    const soundOn = await page.locator('#mute').getAttribute('aria-pressed');
+    await page.click('#mute');
+    const soundOff = await page.locator('#mute').getAttribute('aria-pressed');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => window.__unfold !== undefined);
+    const remembered = await page.locator('#mute').getAttribute('aria-pressed');
+    await page.click('#mute');
+    check(soundOn === 'true' && soundOff === 'false' && remembered === 'false' && (await page.locator('#mute').getAttribute('aria-pressed')) === 'true', 'desktop: the sound button turns sound off, remembers it over a reload, and turns it on again');
+
     // the about dialog
     await page.click('#about-open');
     check(await page.locator('#about').evaluate((d) => d.open), 'desktop: the help opens');
@@ -355,6 +379,12 @@ try {
     await page.tap('#sheet-group summary');
     const open1 = await page.locator('#sheet-group').evaluate((d) => d.open);
     check(!open0 && open1 && (await page.locator('#preview polygon.face').count()) === 6, 'phone: the sheet panel opens with the net in it');
+    // the stage has just changed size: the picture must survive it (it once went blank in WebKit)
+    await page.waitForTimeout(400);
+    const resized = await neon(page);
+    if (RESIZE_OK) check(resized.cyan > 0.0005 && resized.magenta > 0.0005, `phone: the net is still drawn after the stage changed size (${(resized.cyan * 100).toFixed(2)}% cyan)`);
+    else note('skipped: the picture after the stage changed size');
+    check(await page.locator('#print').evaluate((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'phone: Print is in sight with the sheet open');
     const after = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       stage: document.getElementById('view').getBoundingClientRect().height,

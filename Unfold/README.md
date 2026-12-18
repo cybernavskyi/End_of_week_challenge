@@ -16,6 +16,9 @@ built again in card.
 - **Cut by hand.** Tap an edge to cut it and tap it again to rejoin it. A solid with V corners opens after exactly
   V − 1 cuts: 7 for the cube, 59 for the truncated icosahedron. A cut that would let a piece fall off is refused.
 - **Take a shortcut.** *Classic* gives the textbook net (the cube's is the Latin cross); *Shuffle* deals a random one.
+- **Pick from the gallery.** For the tetrahedron, the cube and the octahedron the page lists every net there is
+  (2, 11 and 11), found by trying every way of cutting and keeping one of each shape. For the larger solids it
+  shows a few and deals more on request. The net that is open is marked.
 - **Fold it by hand.** The slider folds the open net up and down, hinge by hinge, from the middle outwards.
 - **Choose from nine solids**: the five Platonic solids and four Archimedean ones (cuboctahedron,
   icosidodecahedron, truncated icosahedron, rhombicuboctahedron). The panel says how many ways each can be cut
@@ -23,7 +26,9 @@ built again in card.
 - **Print it.** The sheet shows the net as it will print: solid cut lines, dashed fold lines, a glue tab on one of
   each pair of edges that meet, and the same small number on both. Letter or A4; plain black lines, or a neon
   style with dark faces and glowing edges. *Print* prints only the sheet, at true size; *Save SVG* gives the file.
-- **Send it.** The page address holds the solid and its cuts, so a net is a link.
+- **Send it.** The page address holds the solid and its cuts, so a net is a link; the link button copies it.
+- **Hear it.** A cut snips, at a pitch that rises as the solid nears opening, and the solid opens on a chord. The
+  speaker button turns the sound off and remembers it.
 
 | | |
 |---|---|

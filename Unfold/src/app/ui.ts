@@ -2,6 +2,7 @@
 // status line and the sheet panel. Everything is redrawn from the store.
 import { SOLID_IDS, type Paper, type Sheet, type SheetStyle, type Solid, type SolidId } from '../contracts';
 import { SOLID_LIST, countCuttings, getSolid } from '../core';
+import { encodeAddress } from './address';
 import { type Store, type TapResult } from './store';
 
 export interface SheetTools {
@@ -13,6 +14,8 @@ export interface SheetTools {
 export interface Ui {
   /** Say what a tap on an edge did. */
   tapped(result: TapResult): void;
+  /** Show a passing note in the status line. */
+  say(text: string, tone: 'plain' | 'good' | 'warn'): void;
 }
 
 const el = <T extends HTMLElement>(id: string): T => {
@@ -96,9 +99,10 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
     chipFor.set(item.id, button);
   }
   chips.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+    if (!forward && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return;
     const index = SOLID_IDS.indexOf(store.get().solidId);
-    const next = SOLID_IDS[(index + (event.key === 'ArrowRight' ? 1 : SOLID_IDS.length - 1)) % SOLID_IDS.length]!;
+    const next = SOLID_IDS[(index + (forward ? 1 : SOLID_IDS.length - 1)) % SOLID_IDS.length]!;
     store.setSolid(next);
     chipFor.get(next)?.focus();
     event.preventDefault();
@@ -109,10 +113,15 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
   el<HTMLButtonElement>('shuffle').addEventListener('click', () => store.shuffle());
   el<HTMLButtonElement>('reset').addEventListener('click', () => store.reset());
   fold.addEventListener('input', () => store.setFold(Number(fold.value)));
-  el<HTMLButtonElement>('about-open').addEventListener('click', () => about.showModal());
+  el<HTMLButtonElement>('about-open').addEventListener('click', () => {
+    about.showModal();
+    about.scrollTop = 0;
+  });
+  /** The address of this net, from the store: the address bar follows a moment behind. */
+  const link = (): string => `${location.origin}${location.pathname}${location.search}${encodeAddress(store.get().solidId, store.get().cuts)}`;
   el<HTMLButtonElement>('share').addEventListener('click', () => {
     const done = (ok: boolean): void => say(ok ? 'Link copied. It holds this solid and its cuts.' : 'Copy the address of this page: it holds this solid and its cuts.', 'good');
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(location.href).then(() => done(true), () => done(false));
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link()).then(() => done(true), () => done(false));
     else done(false);
   });
   about.addEventListener('click', (event) => {
@@ -135,13 +144,16 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
     sheetGroup.open = wide.matches || sheetGroup.dataset.asked === '1';
   };
   sheetGroup.addEventListener('toggle', () => {
-    if (!wide.matches) sheetGroup.dataset.asked = sheetGroup.open ? '1' : '0';
+    if (wide.matches) return;
+    sheetGroup.dataset.asked = sheetGroup.open ? '1' : '0';
+    // on a phone the opened sheet is below the fold of the panel: bring it up
+    if (sheetGroup.open) sheetGroup.scrollIntoView({ block: 'start', behavior: 'auto' });
   });
   wide.addEventListener('change', fitSheet);
   fitSheet();
 
   // ---- drawing from the store ----
-  let note: { text: string; until: number; tone: string } | null = null;
+  let note: { text: string; until: number; tone: string; solidId: SolidId; cuts: ReadonlySet<number> } | null = null;
   let noteTimer = 0;
   let sheetKey = '';
   let factFor: SolidId | null = null;
@@ -172,19 +184,24 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
     const left = d.needed - state.cuts.size;
     let text: string;
     let tone = 'plain';
+    // a passing note is about the state it was said in
+    if (note && (note.solidId !== state.solidId || note.cuts !== state.cuts)) note = null;
     if (note && note.until > performance.now()) {
       text = note.text;
       tone = note.tone;
     } else if (open && d.overlapping.size > 0) {
-      text = 'This net lies over itself, so it cannot be cut from one sheet. Tap a magenta edge to rejoin it, then cut another.';
+      text = 'This net lies over itself: it cannot be cut from one sheet. Rejoin a magenta edge and cut another.';
       tone = 'warn';
+    } else if (open && state.fold < 0.02) {
+      text = `Folded shut: a net of the ${name}. Drag the slider to open it.`;
+      tone = 'good';
     } else if (open) {
       text = `Open: a net of the ${name}. Tap a magenta edge to rejoin it, or print the sheet.`;
       tone = 'good';
     } else if (state.cuts.size === 0) {
       text = `Tap an edge to cut it. ${d.needed} cuts open the ${name}.`;
     } else {
-      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}.`;
+      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}. Dim edges cannot be cut now.`;
     }
     if (status.textContent !== text) status.textContent = text;
     status.dataset.tone = tone;
@@ -210,7 +227,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
         const paper = sheet.paper === 'letter' ? 'Letter' : 'A4';
         sheetNote.textContent = sheet.overlaps
           ? 'This net lies over itself. It prints, but it cannot be cut out in one piece.'
-          : `Edge ${sheet.edgeMm.toFixed(0)} mm on ${paper}${sheet.landscape ? ', landscape' : ''}. ${sheet.faceCount} faces, ${sheet.tabCount} glue tabs.`;
+          : `Edge ${sheet.edgeMm.toFixed(0)} mm on ${paper}${sheet.landscape ? ', landscape' : ''}. ${sheet.faceCount} faces, ${sheet.tabCount} glue tabs.${sheet.edgeMm < 20 ? ' Small: fiddly to glue.' : ''}`;
         sheetSummary.textContent = sheet.overlaps ? 'overlaps' : 'ready to print';
       } else {
         preview.innerHTML = '<p class="empty">Open the solid to see its sheet.</p>';
@@ -225,7 +242,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
 
   /** Show a passing note in the status line. */
   function say(text: string, tone: string): void {
-    note = { text, tone, until: performance.now() + 2400 };
+    note = { text, tone, until: performance.now() + 2400, solidId: store.get().solidId, cuts: store.get().cuts };
     window.clearTimeout(noteTimer);
     noteTimer = window.setTimeout(render, 2450);
     render();
@@ -235,6 +252,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
   render();
 
   return {
+    say,
     tapped(result) {
       if (result !== 'refused') {
         note = null;

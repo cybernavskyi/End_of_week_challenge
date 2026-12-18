@@ -20,6 +20,8 @@ import { createLines, createNeonMaterial, createSegments, type Segments } from '
 
 export const JOINED = new Color(0x3df5ff);
 export const CUT = new Color(0xff3df0);
+/** How bright a joined edge that may not be cut is drawn, against one that may. */
+const BLOCKED_DIM = 0.4;
 
 const FACE_VERTEX = /* glsl */ `
 attribute float aInner;
@@ -64,7 +66,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export type OverlayKind = 'hover' | 'flash';
+export type OverlayKind = 'hover' | 'mark' | 'flash';
 
 export interface Model {
   readonly group: Group;
@@ -79,6 +81,8 @@ export interface Model {
    * is shown.
    */
   writeColors(cuts: Cuts, split: number, hinges: ReadonlySet<number> | null): void;
+  /** The joined edges to draw dimmer, from the next writeColors on. */
+  setBlocked(blocked: ReadonlySet<number>): void;
   writeTints(overlapping: ReadonlySet<number>): void;
   setTintAmount(amount: number): void;
   /** Light one edge up (null: none). `strength` scales the brightness. */
@@ -159,6 +163,7 @@ export function createModel(): Model {
   };
   const overlays: Record<OverlayKind, Overlay> = {
     hover: makeOverlay(30, 4.5, 6),
+    mark: makeOverlay(30, 4.5, 6),
     flash: makeOverlay(52, 8, 8),
   };
 
@@ -170,6 +175,7 @@ export function createModel(): Model {
   let faceStart: number[] = [];
   let corners = new Float32Array(0);
   let cuts: Cuts = new Set<number>();
+  let blocked: ReadonlySet<number> = new Set<number>();
   let split = 0;
   let hinges: ReadonlySet<number> | null = null;
   const apart = (e: number): number => (hinges !== null && !hinges.has(e) ? split : 0);
@@ -244,9 +250,11 @@ export function createModel(): Model {
       for (const l of edgeLines) group.add(l);
 
       cuts = new Set<number>();
+      blocked = new Set<number>();
       split = 0;
       hinges = null;
       overlays.hover.edge = null;
+      overlays.mark.edge = null;
       overlays.flash.edge = null;
       this.writePositions(null);
       this.writeColors(cuts, 0, null);
@@ -315,6 +323,7 @@ export function createModel(): Model {
       attribute('position').needsUpdate = true;
       edges.positionsChanged();
       syncOverlay('hover');
+      syncOverlay('mark');
       syncOverlay('flash');
     },
 
@@ -328,9 +337,10 @@ export function createModel(): Model {
         const isCut = cuts.has(edge.id);
         const c = isCut ? CUT : JOINED;
         const second = apart(edge.id);
+        const dim = !isCut && blocked.has(edge.id) ? BLOCKED_DIM : 1;
         const o = edge.id * 12;
         for (let i = 0; i < 4; i++) {
-          const k = i < 2 ? 1 : second;
+          const k = (i < 2 ? 1 : second) * dim;
           col[o + i * 3] = c.r * k;
           col[o + i * 3 + 1] = c.g * k;
           col[o + i * 3 + 2] = c.b * k;
@@ -343,18 +353,25 @@ export function createModel(): Model {
         const faceEdges = solid!.faceEdges[f]!;
         let o = faceStart[f]! * 3;
         for (let i = 0; i < face.length; i++) {
-          const c = cuts.has(faceEdges[i]!) ? CUT : JOINED;
+          const isCut = cuts.has(faceEdges[i]!);
+          const c = isCut ? CUT : JOINED;
+          const dim = !isCut && blocked.has(faceEdges[i]!) ? BLOCKED_DIM : 1;
           for (let k = 0; k < 3; k++) {
-            glow[o] = c.r;
-            glow[o + 1] = c.g;
-            glow[o + 2] = c.b;
+            glow[o] = c.r * dim;
+            glow[o + 1] = c.g * dim;
+            glow[o + 2] = c.b * dim;
             o += 3;
           }
         }
       });
       attribute('aGlow').needsUpdate = true;
       syncOverlay('hover');
+      syncOverlay('mark');
       syncOverlay('flash');
+    },
+
+    setBlocked(next) {
+      blocked = next;
     },
 
     writeTints(overlapping) {

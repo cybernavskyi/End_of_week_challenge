@@ -31,6 +31,7 @@ body {
 .app {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
+  height: 100vh;
   height: 100dvh;
 }
 
@@ -57,6 +58,11 @@ body {
   touch-action: none;
   cursor: grab;
   outline: none;
+}
+
+#view:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -3px;
 }
 
 .brand {
@@ -97,11 +103,20 @@ body {
   font-weight: 700;
 }
 
-.round.second {
+.round.second,
+.round.third {
   right: 66px;
   display: grid;
   place-items: center;
   padding: 0;
+}
+
+.round.third {
+  right: 118px;
+}
+
+.round[aria-pressed='false'] {
+  color: var(--dim);
 }
 
 .round svg {
@@ -117,15 +132,16 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 58px;
-  padding: 8px 12px 10px;
+  /* a fixed slot, two lines high: a longer message must never resize the canvas */
+  height: 70px;
+  padding: 6px 12px;
   border-top: 1px solid var(--line);
   background: linear-gradient(180deg, #150a26, var(--bg));
 }
 
 .status {
   margin: 0;
-  max-width: 560px;
+  max-width: 760px;
   padding: 9px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -186,8 +202,15 @@ body {
 .fact {
   margin: 8px 0 0;
   color: var(--dim);
-  font-size: 12.5px;
+  font-size: 13px;
   min-height: 1.45em;
+}
+
+button,
+summary,
+label,
+input {
+  touch-action: manipulation;
 }
 
 button {
@@ -256,7 +279,7 @@ button.primary {
   gap: 2px;
   min-height: 78px;
   padding: 6px 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.15;
   text-align: center;
   hyphens: manual;
@@ -357,7 +380,7 @@ button.primary {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  min-height: 32px;
+  min-height: 44px;
   cursor: pointer;
   list-style: none;
 }
@@ -403,7 +426,7 @@ button.primary {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 300px;
+  max-height: min(300px, 32vh);
   background: #fff;
   border-radius: 2px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
@@ -445,7 +468,7 @@ button.primary {
 .seg span {
   display: grid;
   place-items: center;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 13px;
   color: var(--dim);
   background: var(--panel-2);
@@ -510,14 +533,16 @@ button.primary {
 }
 
 /* ---- a phone: the panel under the stage ---- */
-@media (max-width: 899px) {
+/* ...but not a phone on its side: under 500 px of height the panel stays beside the stage */
+@media (max-width: 899px) and (min-height: 501px), (max-width: 599px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(260px, 1fr) auto;
   }
 
   .panel {
-    max-height: 58dvh;
+    max-height: 50vh;
+    max-height: 50dvh;
     border-left: 0;
     border-top: 1px solid var(--line);
     padding-top: 10px;
@@ -525,8 +550,7 @@ button.primary {
   }
 
   .status-wrap {
-    min-height: 52px;
-    padding: 6px 10px 8px;
+    padding: 4px 8px;
   }
 
   .brand h1 {
@@ -560,8 +584,9 @@ button.primary {
     display: none;
   }
 
+  /* four and a half chips to a screen, so the row plainly goes on */
   .chip {
-    flex: 0 0 84px;
+    flex: 0 0 calc((100% - 24px) / 4.5);
     min-height: 74px;
     scroll-snap-align: start;
   }
@@ -580,16 +605,26 @@ button.primary {
   }
 }
 
+@media (max-width: 899px) and (max-height: 500px) and (min-width: 600px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .brand p {
+    display: none;
+  }
+}
+
+@media (min-width: 1400px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
   }
 }
 
-/* Only the sheet prints; src/print adds the rules for its own container. */
-@media print {
-  .app,
-  .about {
-    display: none !important;
-  }
-}
+/* Printing: src/print adds the rules that print the sheet alone, when there is one. */

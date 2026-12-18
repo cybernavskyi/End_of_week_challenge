@@ -38,6 +38,16 @@ export function printCss(widthMm: number, heightMm: number): string {
  * sheet has to be there when it does.
  */
 export function printSheet(sheet: Sheet): void {
+  readySheet(sheet);
+  window.print();
+}
+
+/**
+ * Puts the sheet into the page, hidden on screen and alone in print, without opening the print
+ * window: for the browser's own Print (Ctrl+P, the menu, Share on a phone), which the page hears
+ * of only through `beforeprint`. The same clean-up as `printSheet`.
+ */
+export function readySheet(sheet: Sheet): void {
   cleanUp?.();
 
   const host = document.createElement('div');
@@ -71,8 +81,6 @@ export function printSheet(sheet: Sheet): void {
   window.addEventListener('afterprint', printed);
   // if afterprint never comes, the sheet still goes in the end
   timer = setTimeout(remove, 2 * STALE_MS);
-
-  window.print();
 }
 
 /** Saves the sheet as an SVG file. */

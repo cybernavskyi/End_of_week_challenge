@@ -11,11 +11,12 @@
   <body>
     <div id="app" class="app">
       <main class="stage" id="stage">
-        <canvas id="view" aria-label="The solid in three dimensions. Tap an edge to cut it; drag to turn it."></canvas>
+        <canvas id="view" tabindex="0" aria-label="The solid in three dimensions. Tap an edge to cut it; drag to turn it. With the keyboard: the arrow keys choose an edge, Enter cuts or rejoins it."></canvas>
         <header class="brand">
           <h1>Unfold</h1>
           <p>Cut a solid open. Print its net.</p>
         </header>
+        <button id="mute" class="round third" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /></svg></button>
         <button id="share" class="round second" type="button" aria-label="Copy a link to this net" title="Copy a link to this net"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg></button>
         <button id="about-open" class="round" type="button" aria-label="How it works">?</button>
         <div class="status-wrap">
@@ -48,8 +49,6 @@
 
         <details class="group sheet" id="sheet-group">
           <summary><h2>Sheet</h2><span id="sheet-summary" class="summary-note"></span></summary>
-          <div id="preview" class="preview"></div>
-          <p id="sheet-note" class="fact"></p>
           <div class="row two">
             <fieldset class="seg" aria-label="Paper">
               <label><input type="radio" name="paper" value="letter" /><span>Letter</span></label>
@@ -64,6 +63,8 @@
             <button id="print" type="button" class="primary" disabled>Print</button>
             <button id="save" type="button" disabled>Save SVG</button>
           </div>
+          <div id="preview" class="preview"></div>
+          <p id="sheet-note" class="fact"></p>
         </details>
       </aside>
     </div>

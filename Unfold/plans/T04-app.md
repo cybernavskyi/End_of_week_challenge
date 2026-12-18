@@ -51,4 +51,22 @@ The page itself: the store, the address, the controls and the wiring of view and
 - 2026-12-18: the paper defaults to Letter where the browser's language names a Letter country and
   to A4 elsewhere. Paper and style are not in the address.
 - 2026-12-18: a link button was added beside the help button; it copies the address and says so.
+- 2026-12-18, after the code review and the visitor pass (both by subagents that changed nothing):
+  - the address is written 150 ms after the last change, inside try/catch: Safari throws after
+    100 `replaceState` calls in 10 s (seen in Playwright's WebKit with a held arrow key). The link
+    button builds its link from the store, not from the address bar;
+  - the browser's own Print prints the sheet too (`beforeprint` readies it); the rule that hid
+    the page in print is gone, so with no net open the page prints as it looks;
+  - a passing note in the status line is dropped when the solid or the cuts change;
+  - the status line is a fixed slot two lines high, so no message resizes the canvas, and the
+    two longest messages were shortened to fit it on a phone;
+  - the sheet's switches and its Print and Save buttons sit above the preview, so they are in
+    sight on a desktop without scrolling; on a phone the opened sheet scrolls into view;
+  - the solid chips answer to the up and down arrows as well; controls have
+    `touch-action: manipulation`; `100vh` stands behind `100dvh`; touch targets are 44 px;
+  - a phone on its side (under 500 px high, 600 px or more wide) keeps the panel beside the stage;
+  - the panel takes at most half the height on a phone, and the chips show four and a half to a
+    screen so the row plainly goes on;
+  - edges that cannot be cut now are passed to the view as `blocked` and drawn dimmer;
+  - the smoke test checks that the picture survives a resize and that Print is in sight.
 - 2026-12-18: the smoke test can run in Firefox and WebKit (`--engine`); the gate runs Chromium.

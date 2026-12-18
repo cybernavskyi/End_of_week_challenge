@@ -87,6 +87,12 @@ Each marked observed or assumed.
 - **`countCuttings` is a bigint up to 3.75e20.** Format the bigint; `Number()` loses digits (observed).
 - **A chosen control needs a selector at least as specific as `button:hover:not(:disabled)`**
   (observed: a hovered, chosen solid chip showed the hover border until T04 fixed it).
+- **Playwright's WebKit for Windows shows any WebGL canvas empty once its drawing buffer has been
+  resized** (observed, WebKit 27.2: a bare page that clears to one colour every frame does it too;
+  Chromium and Firefox do not). So `scripts/smoke.mjs --engine webkit` skips its two checks of the
+  picture after a resize. Whether Safari on Apple hardware does the same is not known.
+- **The repository's gate takes about 20 minutes** with 18 builds (observed, 05:24 to 05:44 on
+  2026-12-18, with other agents working beside it).
 - **Backticks inside a double-quoted shell argument are run as commands** (observed: a
   `node -e "..."` edit of this file lost every backticked word and the shell tried to run two
   source files). Edit notes with an editor or a script file, never inline in the shell.

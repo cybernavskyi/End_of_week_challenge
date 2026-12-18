@@ -129,4 +129,5 @@ in small capitals. Motion stops for visitors who ask for reduced motion: the sol
 
 ## 8. Out of scope
 
-Star polyhedra, nets across several pages, user-defined solids, textures on faces, sound.
+Star polyhedra, nets across several pages, user-defined solids, textures on faces, a soundtrack.
+(Five short feedback tones were added after the first version: `plans/T08-sound.md`.)

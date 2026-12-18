@@ -85,6 +85,11 @@ export interface ViewState {
   readonly fold: number;
   /** Faces that lie over another face in the flat net. */
   readonly overlapping: ReadonlySet<number>;
+  /**
+   * Joined edges that may not be cut now (a piece would fall off). Drawn dimmer. Empty or absent
+   * when the cuts make a net.
+   */
+  readonly blocked?: ReadonlySet<number>;
 }
 
 export interface View {
@@ -99,6 +104,17 @@ export interface View {
    * or null when it is off screen. For the smoke test and the first-visit hint.
    */
   edgeScreenPosition(edgeId: number): Vec2 | null;
+  /**
+   * Light an edge the way the pointer's hover does, until this is called again; null removes the
+   * mark. The solid does not turn by itself while an edge is marked. For the keyboard and the hint.
+   */
+  markEdge(edgeId: number | null): void;
+  /**
+   * The edge whose middle is next on the canvas from the middle of `from` in that direction, or
+   * `from` itself when there is none that way. With `from` null or not on the canvas: the edge in
+   * view nearest the middle of the canvas. Null when no edge is on the canvas.
+   */
+  neighbourEdge(from: number | null, direction: 'left' | 'right' | 'up' | 'down'): number | null;
   /** The fold as drawn at this moment, 0 to 1. */
   currentFold(): number;
   /** Frames drawn so far. */

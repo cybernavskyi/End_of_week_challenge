@@ -20,10 +20,14 @@ const FLOOR_GAP = 0.015;
 const IDLE_AFTER_MS = 3000;
 const IDLE_SPEED = 0.22;
 const TAP_MOVE_PX = 8;
-const TAP_MS = 400;
+/** A press this long on one spot is still a tap; the 8 pixels above are what tell a drag. */
+const TAP_MS = 1000;
 const REACH_TOUCH_PX = 22;
 const REACH_MOUSE_PX = 12;
 const FLASH_MS = 420;
+/** The top of the canvas is under the wordmark and the round buttons: the flat net keeps clear of it. */
+const TOP_CLEAR_PX = 60;
+const NO_EDGES: ReadonlySet<number> = new Set<number>();
 /** Fold per second: opening or following the slider, closing a net that was undone, changing nets. */
 const SPEED = 0.72;
 const SPEED_CLOSE = 1.1;
@@ -45,6 +49,18 @@ interface Pointer {
   x: number;
   y: number;
 }
+
+/** The middle of one drawn line of an edge on the canvas. An edge that has come apart has two. */
+interface Spot {
+  readonly edge: number;
+  readonly copy: number;
+  readonly x: number;
+  readonly y: number;
+  /** Shut, neither of its faces looks at the camera: it is seen through the glass. */
+  readonly behind: boolean;
+}
+
+const STEP = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] } as const;
 
 interface Tap {
   readonly id: number;
@@ -106,6 +122,12 @@ export function createView(canvas: HTMLCanvasElement): View {
   let distOpen = 12;
   let width = 1;
   let height = 1;
+  /** How far down the picture is shifted now, in pixels, and the canvas size that was set for. */
+  let shiftNow = 0;
+  let shiftWidth = 0;
+  let shiftHeight = 0;
+  /** The strip at the top that the flat net stays out of; none on a canvas too low to spare it. */
+  const topClear = (): number => (height >= TOP_CLEAR_PX * 4 ? TOP_CLEAR_PX : 0);
 
   // ---- input and feedback ----
   const pointers = new Map<number, Pointer>();
@@ -113,6 +135,10 @@ export function createView(canvas: HTMLCanvasElement): View {
   let pinch = 0;
   let mouse: Pointer | null = null;
   let hoverEdge: number | null = null;
+  /** The edge lit by markEdge (the keyboard's mark, the hint's pulse), and which of its two lines the mark last moved to. */
+  let markedEdge: number | null = null;
+  let markedCopy = 0;
+  let nextCopy = { edge: -1, copy: 0 };
   let flashEdgeId: number | null = null;
   let flashStart = 0;
   let lastInput = -Infinity;
@@ -142,8 +168,9 @@ export function createView(canvas: HTMLCanvasElement): View {
   const fitOpen = (): void => {
     const a = cam.az + cam.azOpen;
     const p = OPEN_POLAR;
-    const tanV = Math.tan((FOV * Math.PI) / 360) * 0.88;
-    const tanH = tanV * camera.aspect;
+    // the net is fitted to the canvas less the strip at its top; place() shifts the picture down by half of it
+    const tanV = Math.tan((FOV * Math.PI) / 360) * 0.88 * ((height - topClear()) / height);
+    const tanH = Math.tan((FOV * Math.PI) / 360) * 0.88 * camera.aspect;
     v1.set(Math.sin(p) * Math.sin(a), Math.cos(p), Math.sin(p) * Math.cos(a)); // towards the camera
     v2.set(Math.cos(a), 0, -Math.sin(a)); // screen right
     v3.copy(v1).negate();
@@ -260,6 +287,14 @@ export function createView(canvas: HTMLCanvasElement): View {
     camera.position.set(dist * Math.sin(polar) * Math.sin(az), ty + dist * Math.cos(polar), dist * Math.sin(polar) * Math.cos(az));
     camera.lookAt(0, ty, 0);
     camera.updateMatrixWorld(true);
+    const shift = (topClear() / 2) * k;
+    if (shift !== shiftNow || width !== shiftWidth || height !== shiftHeight) {
+      shiftNow = shift;
+      shiftWidth = width;
+      shiftHeight = height;
+      if (shift > 0) camera.setViewOffset(width, height, 0, -shift, width, height);
+      else camera.clearViewOffset();
+    }
     scenery.update(camera, lerp(6 + radius * 5, 10 + netRadius * 2.5, k));
     mvp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(group.matrixWorld);
   };
@@ -277,22 +312,44 @@ export function createView(canvas: HTMLCanvasElement): View {
 
   let facing = new Uint8Array(0);
 
+  /** Shut, an edge is in view when either of its faces looks at the camera: work out which faces do. Call after place(). */
+  const lookFacing = (s: Solid): void => {
+    if (facing.length !== s.faces.length) facing = new Uint8Array(s.faces.length);
+    v3.copy(camera.position).sub(model.group.position).applyQuaternion(q1.copy(model.group.quaternion).invert());
+    for (let f = 0; f < s.faces.length; f++) {
+      const n = s.normals[f]!;
+      const p = s.vertices[s.faces[f]![0]!]!;
+      facing[f] = n[0] * (v3.x - p[0]) + n[1] * (v3.y - p[1]) + n[2] * (v3.z - p[2]) > 0 ? 1 : 0;
+    }
+  };
+
+  /** The middle of every edge line that is drawn on the canvas now. */
+  const spots = (): Spot[] => {
+    const list: Spot[] = [];
+    if (!solid) return list;
+    place();
+    const seg = model.edges.positions;
+    const closed = fold === 0;
+    if (closed) lookFacing(solid);
+    for (let s = 0; s < solid.edges.length * 2; s++) {
+      const e = s >> 1;
+      if ((s & 1) === 1 && !model.isSplit(e)) continue;
+      const o = s * 6;
+      const p = project((seg[o]! + seg[o + 3]!) / 2, (seg[o + 1]! + seg[o + 4]!) / 2, (seg[o + 2]! + seg[o + 5]!) / 2, v1);
+      if (p.z <= 0.01 || p.x < 0 || p.y < 0 || p.x > width || p.y > height) continue;
+      const edge = solid.edges[e]!;
+      list.push({ edge: e, copy: s & 1, x: p.x, y: p.y, behind: closed && facing[edge.f0] === 0 && facing[edge.f1] === 0 });
+    }
+    return list;
+  };
+
   /** The edge nearest a point of the canvas within `reach` pixels, or null. */
   const pick = (px: number, py: number, reach: number): number | null => {
     if (!solid) return null;
     place();
     const seg = model.edges.positions;
     const closed = fold === 0;
-    if (closed) {
-      // shut, an edge is in view when either of its faces looks at the camera
-      if (facing.length !== solid.faces.length) facing = new Uint8Array(solid.faces.length);
-      v3.copy(camera.position).sub(model.group.position).applyQuaternion(q1.copy(model.group.quaternion).invert());
-      for (let f = 0; f < solid.faces.length; f++) {
-        const n = solid.normals[f]!;
-        const p = solid.vertices[solid.faces[f]![0]!]!;
-        facing[f] = n[0] * (v3.x - p[0]) + n[1] * (v3.y - p[1]) + n[2] * (v3.z - p[2]) > 0 ? 1 : 0;
-      }
-    }
+    if (closed) lookFacing(solid);
     let best = -1;
     let bestHidden = true;
     let bestDist = Infinity;
@@ -394,7 +451,7 @@ export function createView(canvas: HTMLCanvasElement): View {
 
     // the idle turn: only shut, only when the visitor has left it alone for a while
     const idle =
-      !reduced && !shownTree && !wantTree && pointers.size === 0 && now - lastInput > IDLE_AFTER_MS;
+      !reduced && !shownTree && !wantTree && markedEdge === null && pointers.size === 0 && now - lastInput > IDLE_AFTER_MS;
     spinSpeed += ((idle ? IDLE_SPEED : 0) - spinSpeed) * Math.min(1, dt * 4);
     if (!idle && spinSpeed < 0.004) spinSpeed = 0;
     if (spinSpeed > 0) {
@@ -534,6 +591,17 @@ export function createView(canvas: HTMLCanvasElement): View {
   canvas.addEventListener('pointerleave', onPointerLeave);
   canvas.addEventListener('wheel', onWheel, { passive: false });
 
+  // A lost context may come back only if the loss was not left to its default; when it is back
+  // nothing has changed that would draw a frame, so ask for one.
+  const onContextLost = (event: Event): void => {
+    event.preventDefault();
+  };
+  const onContextRestored = (): void => {
+    dirty = true;
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
+
   // ---- the View ----
 
   const resize = (): void => {
@@ -546,6 +614,13 @@ export function createView(canvas: HTMLCanvasElement): View {
     fitClosed();
     if (shownTree) fitOpen();
     dirty = true;
+    // Setting the size cleared the drawing buffer, and this frame's turn to draw may have passed
+    // (a ResizeObserver runs after it): draw now, or the browser shows an empty canvas.
+    if (solid && !disposed) {
+      place();
+      renderer.render(scene, camera);
+      frames++;
+    }
   };
 
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
@@ -560,6 +635,9 @@ export function createView(canvas: HTMLCanvasElement): View {
         setHover(null);
         solid = state.solid;
         model.setSolid(solid);
+        // the mark stays where it was put when the new solid has such an edge
+        if (markedEdge !== null && markedEdge >= solid.edges.length) markedEdge = null;
+        model.setOverlay('mark', markedEdge, 1);
         radius = 0;
         for (const p of solid.vertices) radius = Math.max(radius, Math.hypot(p[0], p[1], p[2]));
         floatHeight = radius + 0.85;
@@ -577,6 +655,7 @@ export function createView(canvas: HTMLCanvasElement): View {
       targetFold = clamp(state.fold, 0, 1);
       wantTree = state.tree;
       wantKey = treeKey(state.tree);
+      model.setBlocked(state.blocked ?? NO_EDGES);
       model.writeColors(cuts, split, shownHinges);
       model.writeTints(state.overlapping);
       dirty = true;
@@ -603,6 +682,59 @@ export function createView(canvas: HTMLCanvasElement): View {
       return [p.x, p.y];
     },
 
+    markEdge(edgeId: number | null): void {
+      const next = edgeId !== null && Number.isInteger(edgeId) && edgeId >= 0 && (!solid || edgeId < solid.edges.length) ? edgeId : null;
+      if (next === markedEdge) return;
+      markedEdge = next;
+      markedCopy = next !== null && nextCopy.edge === next ? nextCopy.copy : 0;
+      model.setOverlay('mark', next, 1);
+      dirty = true;
+    },
+
+    neighbourEdge(from: number | null, direction: 'left' | 'right' | 'up' | 'down'): number | null {
+      const list = spots();
+      let origin: Spot | undefined;
+      if (from !== null) {
+        const mine = list.filter((s) => s.edge === from);
+        origin = mine.find((s) => s.copy === (from === markedEdge ? markedCopy : 0)) ?? mine[0];
+      }
+      let best: Spot | null = null;
+      let bestScore = Infinity;
+      if (!origin) {
+        // a start: the edge nearest the middle of the canvas, one in view before one behind the glass
+        for (const s of list) {
+          const score = Math.hypot(s.x - width / 2, s.y - height / 2) + (s.behind ? 1e6 : 0);
+          if (score < bestScore) {
+            best = s;
+            bestScore = score;
+          }
+        }
+      } else {
+        const [ux, uy] = STEP[direction];
+        for (const s of list) {
+          if (s.edge === origin.edge) continue;
+          const dx = s.x - origin.x;
+          const dy = s.y - origin.y;
+          const along = dx * ux + dy * uy;
+          if (along <= 0.5) continue;
+          const across = Math.abs(dx * uy - dy * ux);
+          // within 45 degrees of the direction the nearest wins; outside it, only when nothing is
+          // within, and then straying costs twice what distance does. A dead heat goes to the
+          // edge in view.
+          const score = (across <= along ? Math.hypot(dx, dy) : 1e6 + along + across * 3) + (s.behind ? 1 : 0);
+          if (score < bestScore) {
+            best = s;
+            bestScore = score;
+          }
+        }
+        if (!best) return from;
+      }
+      if (!best) return null;
+      // remembered for the next step only if the caller goes on to mark this edge
+      nextCopy = { edge: best.edge, copy: best.copy };
+      return best.edge;
+    },
+
     currentFold: () => fold,
     frameCount: () => frames,
     resize,
@@ -618,6 +750,8 @@ export function createView(canvas: HTMLCanvasElement): View {
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       canvas.style.cursor = '';
       pointers.clear();
       scene.remove(model.group);
