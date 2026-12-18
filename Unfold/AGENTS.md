@@ -46,10 +46,12 @@ updated by the task that first runs them.
 npm install                              # once, by T00 only (137 packages, about 12 s)
 npx tsc --noEmit -p tsconfig.json        # typecheck everything
 npx eslint <paths> --max-warnings 0      # lint your own paths while others are still writing
-npx vitest run [tests/unit/<folder>]     # unit tests, Node only (the foundation test: 10 tests, under 1 s)
+npx vitest run [tests/unit/<folder>]     # unit tests, Node only (427 tests, about 1.3 s)
 npm run check                            # typecheck + lint + tests: what CI runs
-npm run build                            # dist/  (not yet run: T04 adds index.html)
-npm run smoke                            # the built site in GPU Chromium  (not yet run: T04)
+npm run build                            # dist/  (about 0.2 s; one 604 kB script, 158 kB gzipped)
+npm run smoke                            # dist/ under /unfold/ in GPU Chromium: 45 checks, about 25 s
+node scripts/smoke.mjs --engine firefox  # the same checks in Firefox or webkit (not part of the gate)
+node scripts/shots.mjs [--only card|views|sheets|clip]   # the README pictures and the clip frames
 node scripts/serve.mjs --dir <built folder> --port <port>   # a build under /unfold/, from a copy
 ```
 
@@ -72,3 +74,19 @@ Each marked observed or assumed.
   both were observed free of overlap for all nine solids in the foundation test.
 - **The dev page of the view is `dev/view/`**, owned by T02. It is not part of the build: Vite
   builds `index.html` only.
+- **A tap on an edge behind the glass reports the edge in front of it** (observed, T02). A test
+  taps edges in view, or accepts the edge that was reported.
+- **The view draws no frame when nothing changes** (observed): open at rest, or always with reduced
+  motion. Do not wait for `frameCount()` to rise except after a change.
+- **The glow of the edges is two string replacements in the three.js 0.187 `LineMaterial` shader**
+  (`src/view/lines.ts`). After a three.js upgrade check that both still match: the glow would go
+  hard with no error (assumed from reading the code; no upgrade was tried).
+- **Random nets almost never overlap** (observed, T01: 34 of 4,500 for the truncated icosahedron,
+  none of 2,100 for each other solid; for the Platonic solids none exists). A test that needs an
+  overlapping net uses a fixed seed on the truncated icosahedron.
+- **`countCuttings` is a bigint up to 3.75e20.** Format the bigint; `Number()` loses digits (observed).
+- **A chosen control needs a selector at least as specific as `button:hover:not(:disabled)`**
+  (observed: a hovered, chosen solid chip showed the hover border until T04 fixed it).
+- **Backticks inside a double-quoted shell argument are run as commands** (observed: a
+  `node -e "..."` edit of this file lost every backticked word and the shell tried to run two
+  source files). Edit notes with an editor or a script file, never inline in the shell.

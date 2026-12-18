@@ -1,7 +1,7 @@
 ---
 id: T04
 title: App, controls and smoke test
-status: planned
+status: done
 owns:
   - index.html
   - src/main.ts
@@ -38,4 +38,17 @@ The page itself: the store, the address, the controls and the wiring of view and
 
 ## Progress
 
+- [x] Store, address codec (5 tests), controls, the sheet panel, the link button, the wiring.
+- [x] `scripts/smoke.mjs`: 45 checks on the production build under `/unfold/`: desktop, phone with
+  touch, reduced motion, no WebGL. PASS in GPU Chromium; PASS also with `--engine firefox` and
+  `--engine webkit` (Playwright's builds on Windows).
+- [x] The gallery container and its call (T06 fills it).
+
 ## Decision log
+
+- 2026-12-18: on a phone the status line sits under the canvas, not over it, so the flat net is
+  never behind it; the canvas is watched for resizes instead of the stage.
+- 2026-12-18: the paper defaults to Letter where the browser's language names a Letter country and
+  to A4 elsewhere. Paper and style are not in the address.
+- 2026-12-18: a link button was added beside the help button; it copies the address and says so.
+- 2026-12-18: the smoke test can run in Firefox and WebKit (`--engine`); the gate runs Chromium.

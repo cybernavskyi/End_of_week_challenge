@@ -1,0 +1,117 @@
+/* The gallery of nets (plans/T06-gallery.md): a caption and small pictures of nets. In the side
+   panel the pictures wrap, six to a line; on a phone they are one line that scrolls sideways. */
+.gallery {
+  margin-top: 10px;
+}
+
+.gallery-caption {
+  margin: 0 0 6px;
+  color: var(--dim);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.gallery-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 48px;
+}
+
+.gallery-net,
+.gallery-more {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.gallery-net {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #130b22;
+}
+
+.gallery-net svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gallery-net path {
+  fill: #1b1230;
+  stroke: var(--cyan);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+/* the nets of 26 and 32 faces: a finer line, or the small faces fill in */
+.gallery-net[data-fine='true'] path {
+  stroke-width: 0.75px;
+}
+
+.gallery-net[data-overlap='true'] path {
+  stroke: var(--warn);
+}
+
+/* written with .gallery in front so that it wins over the page's button:hover */
+.gallery .gallery-net[aria-pressed='true'] {
+  border-color: var(--magenta);
+  background: #21123a;
+  box-shadow: 0 0 12px rgba(255, 61, 240, 0.3), inset 0 0 12px rgba(255, 61, 240, 0.12);
+}
+
+.gallery-net[aria-pressed='true'] path {
+  stroke: #fff;
+  filter: drop-shadow(0 0 2px var(--magenta));
+}
+
+/* a glow would fill the small faces in */
+.gallery-net[data-fine='true'][aria-pressed='true'] path {
+  filter: none;
+}
+
+.gallery-more {
+  aspect-ratio: 1;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+@media (max-width: 899px) {
+  .gallery {
+    margin-top: 6px;
+  }
+
+  .gallery-caption {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  /* one line that scrolls sideways, like the solid chips */
+  .gallery-row {
+    display: flex;
+    overflow-x: auto;
+    /* room for the focus ring and the glow of the marked picture, which a scroller would clip */
+    margin: -4px -4px -4px;
+    padding: 4px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 4px;
+    overscroll-behavior-x: contain;
+  }
+
+  .gallery-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-net,
+  .gallery-more {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    scroll-snap-align: start;
+  }
+}
