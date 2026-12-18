@@ -14,8 +14,11 @@ built again in card.
 ## What you can do
 
 - **Cut by hand.** Tap an edge to cut it and tap it again to rejoin it. A solid with V corners opens after exactly
-  V − 1 cuts: 7 for the cube, 59 for the truncated icosahedron. A cut that would let a piece fall off is refused.
-- **Take a shortcut.** *Classic* gives the textbook net (the cube's is the Latin cross); *Shuffle* deals a random one.
+  V − 1 cuts: 7 for the cube, 59 for the truncated icosahedron. A cut that would let a piece fall off is refused,
+  and the edges that cannot be cut at the moment are drawn dimmer. From the keyboard, the arrow keys move a mark
+  from edge to edge and Enter cuts.
+- **Take a shortcut.** *Classic* gives the textbook net (the cube's is the Latin cross); *Shuffle* deals a random
+  one. Either way the cuts run round the solid one after another, as scissors would make them, before it opens.
 - **Pick from the gallery.** For the tetrahedron, the cube and the octahedron the page lists every net there is
   (2, 11 and 11), found by trying every way of cutting and keeping one of each shape. For the larger solids it
   shows a few and deals more on request. The net that is open is marked.
@@ -73,7 +76,7 @@ load.
 
 ## What was verified
 
-- **The model, against known answers** (427 unit tests, Node): the corner, edge and face counts of all nine solids,
+- **The model, against known answers** (440 unit tests, Node): the corner, edge and face counts of all nine solids,
   every face regular and planar, the dihedral angles; that any V − 1 allowed cuts in any order make a net; that
   every fold is rigid and keeps the faces joined at their hinges; the overlap test against polygon clipping; the
   spanning-tree counts (16, 384, 384, 5,184,000, 5,184,000 and the four Archimedean ones, cross-checked through the
@@ -82,12 +85,20 @@ load.
 - **The sheet** (in the same tests): for all nine solids on both papers the drawing stays inside the margin, every
   cut edge has its number twice and one tab, and no tab of a classic net overlaps a face. Printed to PDF from
   headless Chromium, the sheet was one page of the paper's size with the cube's edge at its stated length.
-- **The built site, as a visitor meets it** (`npm run smoke`, 45 checks): the production build served from a
+- **The built site, as a visitor meets it** (`npm run smoke`, 50 checks): the production build served from a
   subfolder, in headless Chromium on the GPU, at desktop size and at phone size with touch, with reduced motion and
-  with WebGL switched off. The same checks pass in Playwright's Firefox and WebKit builds on Windows.
+  with WebGL switched off. The same checks pass in Playwright's Firefox and WebKit builds on Windows, except the
+  two that look at the picture after a resize in WebKit (see the limits).
+- **By two agents that built none of it.** One reviewed the code and confirmed its findings by running them: a
+  canvas left blank by a resize, an address write that Safari refuses after 100 in ten seconds, the browser's own
+  Print giving an empty page. One used the page as a visitor at six screen sizes and in three engines: Print
+  below the fold on a desktop, a stage that changed size with every message on a phone, a slow press that did
+  nothing. Those were fixed, and the smoke test now checks for the ones it can.
+- **The sounds, without ears.** Each was rendered offline from the page's own code and measured: quiet (peaks
+  at most a fifth of full scale), none longer than 0.6 s, no clipping.
 
 Not verified: a sheet printed on paper and built; a real phone or tablet; Safari on Apple hardware; printing from
-Chrome on Android.
+Chrome on Android; how the sounds sound, which nobody has heard.
 
 ## Known limits
 
@@ -96,6 +107,13 @@ Chrome on Android.
   cut open in 375,291,866,372,898,816,000 ways.
 - While a net folds, faces can pass through each other and through the floor; only the flat net is tested for
   overlap.
+- Playwright's WebKit build for Windows shows any WebGL canvas empty once it has been resized, a bare test page
+  included, so the picture after a resize could not be checked in WebKit. Whether Safari itself does this is not
+  known; Chromium and Firefox do not.
+- From the keyboard, one edge of the open truncated icosahedron's classic net could not be reached with the arrow
+  keys in testing; closing the solid reaches it.
+- The solid can be turned and zoomed but not moved sideways, and there is no button to reset the view; Shuffle
+  or choosing the solid again does.
 - The star polyhedra are left out, by design: nine convex solids were agreed for this build.
 
 ## How it was made

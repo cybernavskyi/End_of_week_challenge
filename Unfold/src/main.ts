@@ -4,11 +4,12 @@ import { decodeAddress, encodeAddress } from './app/address';
 import { mountGallery } from './app/gallery';
 import { mountHint } from './app/hint';
 import { mountKeys } from './app/keys';
+import { createPerformer } from './app/perform';
 import { createSound } from './app/sound';
-import { createStore } from './app/store';
+import { type Store, createStore } from './app/store';
 import { mountUi } from './app/ui';
 import { type AppState, type Paper, type Sheet, type View } from './contracts';
-import { canCut, seededRng } from './core';
+import { canCut, classicCuts, randomCuts, seededRng } from './core';
 import { PRINT_HOST_ID, buildSheet, printSheet, readySheet, saveSvg } from './print';
 import { createView } from './view';
 
@@ -26,7 +27,19 @@ const initial: AppState = {
   paper: usualPaper(),
   style: 'plain',
 };
-const store = createStore(initial, seededRng((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0));
+const rng = seededRng((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
+const store = createStore(initial, rng);
+
+// Classic, Shuffle and the gallery cut the solid one edge after another (plans/T09-scissors.md):
+// the controls get a store whose ready-made nets go through the performer.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const performer = createPerformer(store, () => reducedMotion.matches);
+const staged: Store = {
+  ...store,
+  classic: () => performer.play(store.get().solidId, classicCuts(store.derived().solid)),
+  shuffle: () => performer.play(store.get().solidId, randomCuts(store.derived().solid, rng)),
+  load: (solidId, cuts) => performer.play(solidId, cuts),
+};
 if (fromAddress && fromAddress.cuts.size > 0) store.load(fromAddress.solidId, fromAddress.cuts);
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -42,7 +55,7 @@ const currentSheet = (): Sheet | null => {
   const state = store.get();
   return buildSheet(store.derived().solid, state.cuts, { paper: state.paper, style: state.style });
 };
-const plainUi = mountUi(store, { build: currentSheet, print: printSheet, save: saveSvg });
+const plainUi = mountUi(staged, { build: currentSheet, print: printSheet, save: saveSvg });
 
 // Sound follows the store, so a cut sounds the same from a tap, a key or the gallery.
 const sound = createSound();
@@ -85,7 +98,7 @@ const ui: typeof plainUi = {
   });
   show();
 }
-mountGallery(document.getElementById('gallery')!, store);
+mountGallery(document.getElementById('gallery')!, staged);
 
 // The address follows the state a moment later, so a burst of changes is one write: Safari
 // refuses more than 100 writes in 10 seconds, and throws.
@@ -161,6 +174,8 @@ declare global {
       state(): { solidId: string; cuts: number[]; fold: number; isNet: boolean; needed: number; overlapping: number; paper: string; style: string };
       edge(edgeId: number): readonly [number, number] | null;
       drawnFold(): number;
+      /** True while a ready-made net is still being cut. */
+      busy(): boolean;
       frames(): number;
       sheet(): Sheet | null;
       webgl: boolean;
@@ -184,6 +199,7 @@ window.__unfold = {
   },
   edge: (edgeId) => view?.edgeScreenPosition(edgeId) ?? null,
   drawnFold: () => view?.currentFold() ?? 0,
+  busy: () => performer.busy(),
   frames: () => view?.frameCount() ?? 0,
   sheet: currentSheet,
   webgl: view !== null,

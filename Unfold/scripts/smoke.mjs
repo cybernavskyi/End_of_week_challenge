@@ -139,6 +139,8 @@ async function open(browser, url, base, { viewport, touch = false, init } = {}) 
 }
 
 const state = (page) => page.evaluate(() => window.__unfold.state());
+/** Wait until a ready-made net has been cut to its last edge. */
+const settle = (page) => page.waitForFunction(() => !window.__unfold.busy(), null, { timeout: 5000 });
 const waitFold = (page, target) =>
   page.waitForFunction((t) => Math.abs(window.__unfold.drawnFold() - t) < 0.01, target, { timeout: LIMITS.foldMs }).then(
     () => true,
@@ -225,6 +227,7 @@ try {
 
     // Classic opens the cube
     await page.click('#classic');
+    await settle(page);
     const net = await state(page);
     check(net.isNet && net.cuts.length === 7 && net.fold === 1 && net.overlapping === 0, 'desktop: Classic makes a net of 7 cuts with no overlap');
     check(await waitFold(page, 1), 'desktop: the solid opens flat');
@@ -302,9 +305,11 @@ try {
       await page.click(`[data-solid="${id}"]`);
       const fresh = await state(page);
       await page.click('#classic');
+    await settle(page);
       const classic = await state(page);
       const drawn = await page.locator('#preview polygon.face').count();
       await page.click('#shuffle');
+    await settle(page);
       const shuffled = await state(page);
       const ok = fresh.solidId === id && fresh.cuts.length === 0 && classic.isNet && classic.overlapping === 0 && drawn === faces && shuffled.isNet && shuffled.overlapping === 0;
       if (!ok) {
@@ -324,6 +329,7 @@ try {
     const thumbs = page.locator('#gallery .gallery-net');
     check((await thumbs.count()) === 11, 'desktop: the gallery shows the 11 nets of the cube');
     await thumbs.nth(3).click();
+    await settle(page);
     const picked = await state(page);
     check(picked.isNet && picked.cuts.length === 7 && picked.overlapping === 0 && (await thumbs.nth(3).getAttribute('aria-pressed')) === 'true', 'desktop: a net picked in the gallery opens and is marked');
     await page.click('[data-solid="dodecahedron"]');
@@ -374,6 +380,7 @@ try {
     const cut = await tapSomeEdge(page, [...Array(12).keys()], tap, false);
     check(cut >= 0, `phone: a finger tap on an edge cuts that edge (edge ${cut})`);
     await page.tap('#classic');
+    await settle(page);
     check((await state(page)).isNet && (await waitFold(page, 1)), 'phone: Classic opens the cube');
     const open0 = await page.locator('#sheet-group').evaluate((d) => d.open);
     await page.tap('#sheet-group summary');
@@ -392,6 +399,7 @@ try {
     check(after.overflow <= 0 && after.stage >= 240, `phone: the stage is still there with the sheet open (${Math.round(after.stage)} px)`);
     await page.tap('[data-solid="truncated-icosahedron"]');
     await page.tap('#shuffle');
+    await settle(page);
     const large = await state(page);
     check(large.isNet && large.overlapping === 0 && (await waitFold(page, 1)), 'phone: the largest solid shuffles and opens');
     check(problems.length === 0, `phone: no page error, console error or stray request${problems.length ? `: ${problems.slice(0, 3).join(' | ')}` : ''}`);
@@ -407,6 +415,7 @@ try {
     await page.goto(`${server.url}#s=octahedron`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__unfold !== undefined);
     await page.click('#classic');
+    await settle(page);
     const quick = await page.waitForFunction(() => window.__unfold.drawnFold() > 0.99, null, { timeout: 1500 }).then(
       () => true,
       () => false,
@@ -426,6 +435,7 @@ try {
     const { context, page, problems } = await open(browser, server.url, server.url, { viewport: { width: 1280, height: 800 }, init });
     const shown = await page.locator('#nogl').isVisible();
     await page.click('#classic');
+    await settle(page);
     const faces = await page.locator('#preview polygon.face').count();
     const pageErrors = problems.filter((p) => p.startsWith('page error'));
     check(shown && faces === 6 && pageErrors.length === 0, `no WebGL: the page says so and the sheet still builds${pageErrors.length ? `: ${pageErrors[0]}` : ''}`);

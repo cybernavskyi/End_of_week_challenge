@@ -602,3 +602,4 @@
 | EOWC-CHG-20261218-007 | Unfold: first version in the manifest, with its README, pictures, clip and third-party notice. |
 | EOWC-DOC-20261218-008 | Unfold: how it was made, with the two incidents of the run so far. |
 | EOWC-CHG-20261218-009 | Unfold build-out: cutting from the keyboard, a first-visit hint, feedback sounds, dimmed uncuttable edges, and the fixes from a code review and a visitor pass. |
+| EOWC-CHG-20261218-010 | Unfold build-out: ready-made nets are cut edge by edge in scissor order; new pictures and clip; README brought up to date. |

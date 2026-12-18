@@ -31,6 +31,8 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
 const ready = (page) => page.waitForFunction(() => window.__unfold !== undefined && window.__unfold.frames() > 2);
 const folded = (page, target) => page.waitForFunction((t) => Math.abs(window.__unfold.drawnFold() - t) < 0.005, target, { timeout: 15000 });
 const say = (name) => console.log(`wrote ${name}`);
+/** Wait until a ready-made net has been cut to its last edge. */
+const settle = (page) => page.waitForFunction(() => !window.__unfold.busy(), null, { timeout: 5000 });
 
 /** Click the middle of an edge as drawn. */
 async function clickEdge(page, edgeId) {
@@ -51,6 +53,7 @@ try {
     await page.goto(`${server.url}#s=dodecahedron`, { waitUntil: 'load' });
     await ready(page);
     await page.click('#classic');
+    await settle(page);
     await folded(page, 1);
     await page.locator('#fold').fill('0.5');
     await folded(page, 0.5);
@@ -90,6 +93,7 @@ try {
     await page.goto(`${server.url}#s=cuboctahedron`, { waitUntil: 'load' });
     await ready(page);
     await page.tap('#classic');
+    await settle(page);
     await folded(page, 1);
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(out, 'phone.jpg'), type: 'jpeg', quality: 84 });
@@ -103,6 +107,7 @@ try {
     await page.goto(`${server.url}#s=truncated-icosahedron`, { waitUntil: 'load' });
     await ready(page);
     await page.click('#classic');
+    await settle(page);
     for (const style of ['plain', 'neon']) {
       await page.locator(`input[name="style"][value="${style}"]`).check({ force: true });
       const sheet = await page.evaluate(() => {
@@ -155,11 +160,11 @@ try {
     await page.click('[data-solid="dodecahedron"]');
     await roll(900);
     await page.click('#classic');
-    await roll(3200);
+    await roll(4200);
     await page.click('[data-solid="truncated-icosahedron"]');
     await roll(700);
     await page.click('#shuffle');
-    await roll(3600);
+    await roll(4400);
     console.log(`wrote ${n} frames to .tmp/shots/frames`);
     await context.close();
   }

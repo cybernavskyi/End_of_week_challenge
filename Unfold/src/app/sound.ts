@@ -36,6 +36,8 @@ export function createSound(): Sound {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
   let noise: AudioBuffer | null = null;
+  /** When the last snip was played, in the context's seconds: a run of cuts must not pile up. */
+  let lastSnip = -1;
 
   /** The context, running, or null when muted or not available. */
   const audio = (): { ctx: AudioContext; master: GainNode } | null => {
@@ -109,6 +111,9 @@ export function createSound(): Sound {
 
   return {
     cut(progress) {
+      const a = audio();
+      if (!a || a.ctx.currentTime - lastSnip < 0.03) return;
+      lastSnip = a.ctx.currentTime;
       hiss(0.06, 0.16, 3200);
       tone(cutPitch(progress), 0, 0.09, 0.08, 'triangle', cutPitch(progress) * 0.8);
     },
