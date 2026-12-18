@@ -42,7 +42,7 @@ The seven answers of the run, which the design may not change without asking:
 Added in the build-out after the first version, each with a plan of its own in `plans/`: a
 gallery of nets under the Net buttons (T06); cutting from the keyboard and a hint on a first
 visit (T07); feedback sounds (T08); Classic, Shuffle and gallery picks cut edge by edge before
-the solid opens (T09); edges that cannot be cut at the moment drawn dimmer; the status line moved
+the solid opens (T09); edges that cannot be cut at the moment drawn in a dull violet; the status line moved
 under the canvas.
 
 ## 3. The model

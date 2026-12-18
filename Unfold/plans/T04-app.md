@@ -67,7 +67,7 @@ The page itself: the store, the address, the controls and the wiring of view and
   - a phone on its side (under 500 px high, 600 px or more wide) keeps the panel beside the stage;
   - the panel takes at most half the height on a phone, and the chips show four and a half to a
     screen so the row plainly goes on;
-  - edges that cannot be cut now are passed to the view as `blocked` and drawn dimmer;
+  - edges that cannot be cut now are passed to the view as `blocked` and drawn in a dull violet (first dimmer, which a visitor pass found too like the edges seen through the glass);
   - the smoke test checks that the picture survives a resize and that Print is in sight.
 - 2026-12-18, after the second review and the second visitor pass:
   - `beforeprint` always readies the sheet of the state on screen and clears a stale one;

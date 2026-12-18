@@ -606,3 +606,4 @@
 | EOWC-CHG-20261218-011 | Unfold: tests of the store, face counts by shape in the panel, why V - 1 in the help, design document brought up to date. |
 | EOWC-FIX-20261218-012 | Unfold: fixes from a second code review and a second visitor pass (print, sound, the cutting show, faint uncuttable edges, help and sheet layout). |
 | EOWC-CHG-20261218-013 | Unfold: the smoke test checks printing; final pictures and clip; README with verification, limits and incidents. |
+| EOWC-FIX-20261218-014 | Unfold: edges that cannot be cut are violet, not dimmed cyan; pictures and clip retaken. |

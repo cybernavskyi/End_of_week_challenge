@@ -226,7 +226,7 @@ export function mountUi(store: Store, tools: SheetTools, busy: () => boolean = (
     } else if (state.cuts.size === 0) {
       text = `Tap an edge to cut it. ${d.needed} cuts open the ${name}.`;
     } else {
-      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}.${d.blocked.size > 0 ? ' Faint edges cannot be cut now.' : ''}`;
+      text = `${left} more ${left === 1 ? 'cut' : 'cuts'} to open the ${name}.${d.blocked.size > 0 ? ' Violet edges cannot be cut now.' : ''}`;
     }
     if (status.textContent !== text) status.textContent = text;
     status.dataset.tone = tone;

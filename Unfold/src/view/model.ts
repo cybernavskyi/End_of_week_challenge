@@ -20,8 +20,11 @@ import { createLines, createNeonMaterial, createSegments, type Segments } from '
 
 export const JOINED = new Color(0x3df5ff);
 export const CUT = new Color(0xff3df0);
-/** How bright a joined edge that may not be cut is drawn, against one that may. */
-const BLOCKED_DIM = 0.16;
+/**
+ * A joined edge that may not be cut now: a dull violet, so that it is mistaken neither for an
+ * edge that can be cut (cyan, and faint cyan when seen through the glass) nor for a cut one.
+ */
+export const BLOCKED = new Color(0x4b3f96);
 
 const FACE_VERTEX = /* glsl */ `
 attribute float aInner;
@@ -335,9 +338,9 @@ export function createModel(): Model {
       const col = edges.colors;
       for (const edge of solid.edges) {
         const isCut = cuts.has(edge.id);
-        const c = isCut ? CUT : JOINED;
+        const c = isCut ? CUT : blocked.has(edge.id) ? BLOCKED : JOINED;
         const second = apart(edge.id);
-        const dim = !isCut && blocked.has(edge.id) ? BLOCKED_DIM : 1;
+        const dim = 1;
         const o = edge.id * 12;
         for (let i = 0; i < 4; i++) {
           const k = (i < 2 ? 1 : second) * dim;
@@ -354,8 +357,8 @@ export function createModel(): Model {
         let o = faceStart[f]! * 3;
         for (let i = 0; i < face.length; i++) {
           const isCut = cuts.has(faceEdges[i]!);
-          const c = isCut ? CUT : JOINED;
-          const dim = !isCut && blocked.has(faceEdges[i]!) ? BLOCKED_DIM : 1;
+          const c = isCut ? CUT : blocked.has(faceEdges[i]!) ? BLOCKED : JOINED;
+          const dim = 1;
           for (let k = 0; k < 3; k++) {
             glow[o] = c.r * dim;
             glow[o + 1] = c.g * dim;

@@ -15,7 +15,7 @@ built again in card.
 
 - **Cut by hand.** Tap an edge to cut it and tap it again to rejoin it. A solid with V corners opens after exactly
   V − 1 cuts: 7 for the cube, 59 for the truncated icosahedron. A cut that would let a piece fall off is refused,
-  and the edges that cannot be cut at the moment are drawn dimmer. From the keyboard, the arrow keys move a mark
+  and the edges that cannot be cut at the moment turn a dull violet. From the keyboard, the arrow keys move a mark
   from edge to edge and Enter cuts.
 - **Take a shortcut.** *Classic* gives the textbook net (the cube's is the Latin cross); *Shuffle* deals a random
   one. Either way the cuts run round the solid one after another, as scissors would make them, before it opens.
@@ -120,8 +120,6 @@ Chrome on Android; how the sounds sound, which nobody has heard.
   keys in testing; closing the solid reaches it.
 - The solid can be turned and zoomed (within limits) but not moved sideways, and there is no button to reset the
   view.
-- Edges that cannot be cut at the moment are faint, and so are the edges seen through the glass, which can be
-  cut: the two can be mistaken for each other until a refused cut flashes.
 - With no net open, the browser's own Print prints the page as it looks, not a sheet.
 - The star polyhedra are left out, by design: nine convex solids were agreed for this build.
 
