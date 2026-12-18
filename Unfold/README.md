@@ -94,6 +94,9 @@ load.
   Print giving an empty page. One used the page as a visitor at six screen sizes and in three engines: Print
   below the fold on a desktop, a stage that changed size with every message on a phone, a slow press that did
   nothing. Those were fixed, and the smoke test now checks for the ones it can.
+- **The page's own work per frame.** At phone size with Chromium's CPU slowed six times, cutting and opening
+  the largest solid still drew a frame every 16.7 ms (95th percentile 16.8 ms, worst 67 ms). The graphics card was
+  the build machine's, so this bounds the script, not a phone's GPU.
 - **The sounds, without ears.** Each was rendered offline from the page's own code and measured: quiet (peaks
   at most a fifth of full scale), none longer than 0.6 s, no clipping.
 

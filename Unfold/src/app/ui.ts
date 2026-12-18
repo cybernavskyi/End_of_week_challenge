@@ -71,6 +71,26 @@ const SHORT: Readonly<Record<SolidId, string>> = {
 
 const group = (n: bigint): string => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+const SHAPES: Readonly<Record<number, readonly [string, string]>> = {
+  3: ['triangle', 'triangles'],
+  4: ['square', 'squares'],
+  5: ['pentagon', 'pentagons'],
+  6: ['hexagon', 'hexagons'],
+};
+
+/** "12 pentagons and 20 hexagons": the faces of a solid by their shape, fewest sides first. */
+export function faceCensus(solid: Solid): string {
+  const counts = new Map<number, number>();
+  for (const face of solid.faces) counts.set(face.length, (counts.get(face.length) ?? 0) + 1);
+  const parts = [...counts]
+    .sort((a, b) => a[0] - b[0])
+    .map(([sides, n]) => {
+      const names = SHAPES[sides] ?? [`${sides}-gon`, `${sides}-gons`];
+      return `${n} ${n === 1 ? names[0] : names[1]}`;
+    });
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? '');
+}
+
 export function mountUi(store: Store, tools: SheetTools): Ui {
   const status = el<HTMLParagraphElement>('status');
   const fact = el<HTMLParagraphElement>('fact');
@@ -173,7 +193,7 @@ export function mountUi(store: Store, tools: SheetTools): Ui {
       const s = d.solid;
       // on a phone the chips are one row that scrolls sideways: keep the chosen one in sight
       chipFor.get(state.solidId)?.scrollIntoView({ block: 'nearest', inline: 'center' });
-      fact.textContent = `${s.faces.length} faces, ${s.edges.length} edges, ${s.vertices.length} corners. It can be cut open in ${group(countCuttings(s))} ways.`;
+      fact.textContent = `${faceCensus(s)}; ${s.edges.length} edges, ${s.vertices.length} corners. It can be cut open in ${group(countCuttings(s))} ways.`;
     }
 
     const open = d.tree !== null;

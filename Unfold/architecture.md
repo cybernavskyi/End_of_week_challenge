@@ -39,6 +39,12 @@ The seven answers of the run, which the design may not change without asking:
    then Print or Save SVG.
 8. The address holds the solid and its cuts, so a net can be sent as a link.
 
+Added in the build-out after the first version, each with a plan of its own in `plans/`: a
+gallery of nets under the Net buttons (T06); cutting from the keyboard and a hint on a first
+visit (T07); feedback sounds (T08); Classic, Shuffle and gallery picks cut edge by edge before
+the solid opens (T09); edges that cannot be cut at the moment drawn dimmer; the status line moved
+under the canvas.
+
 ## 3. The model
 
 A polyhedron's faces are the nodes of a graph and its edges the links. Cutting removes links.
@@ -79,7 +85,12 @@ src/view/            the 3D view (three.js): the solid, glowing edges, the floor
                      tap-an-edge picking, the unfolding animation
 src/print/           tabs, page fit, the SVG sheet in both styles, print and save
 src/app/             the store (solid, cuts, fold, sheet options), the address codec,
-                     the controls and the wiring
+                     the controls and the wiring; and, added after the first version:
+  gallery.ts           a row of nets to pick from (all of them, for the three small solids;
+                       it uses src/core/shapes.ts, which says when two nets are one shape)
+  perform.ts           ready-made nets are cut edge by edge, in the order scissors would
+  keys.ts, hint.ts     cutting from the keyboard; one edge pulses on a first visit
+  sound.ts             five short synthesized feedback sounds and their mute button
 src/main.ts          boots the app
 scripts/             serve.mjs (the build under /unfold/), smoke.mjs (Chromium on the GPU)
 tests/unit/          vitest, Node only
