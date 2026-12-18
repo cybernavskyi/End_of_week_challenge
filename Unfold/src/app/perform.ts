@@ -61,8 +61,8 @@ export interface Performer {
 
 /**
  * `instant` is asked at each play: true means make the cuts at once (reduced motion).
- * `openness` says how far open the solid is drawn now, 0 to 1: the cutting of a new net is paced
- * so that an old net has folded shut before the last cut opens the new one.
+ * `openness` says how far open the solid is drawn now, 0 to 1: the cutting of a new net waits
+ * until an old net is drawn folded shut.
  * `idle` is called whenever a show ends, finished or stopped, so the page can say so.
  */
 export function createPerformer(
@@ -93,8 +93,7 @@ export function createPerformer(
         store.load(solidId, cuts);
         return;
       }
-      const open = Math.max(0, Math.min(1, openness()));
-      const gap = Math.max(showLength(order.length), 550 * open) / order.length;
+      const gap = showLength(order.length) / order.length;
       let made = new Set<number>();
       // busy from before the first load, so the page says "cutting" from the start
       expected = made;
@@ -122,8 +121,21 @@ export function createPerformer(
         }
         timer = window.setTimeout(step, gap);
       };
-      // a beat first, longer when a net is open, so that it is seen to start closing
-      timer = window.setTimeout(step, 140 + 400 * open);
+      // A beat first. When a net is open, the cutting waits until it is drawn folded shut (by the
+      // picture, not by a clock, so a slow device sees the same order of events), up to 2 s.
+      const asked = performance.now();
+      const begin = (): void => {
+        if (store.get().cuts !== expected || store.get().solidId !== solidId) {
+          stop();
+          return;
+        }
+        if (openness() > 0.03 && performance.now() - asked < 2000) {
+          timer = window.setTimeout(begin, 50);
+          return;
+        }
+        step();
+      };
+      timer = window.setTimeout(begin, 140);
     },
   };
 }

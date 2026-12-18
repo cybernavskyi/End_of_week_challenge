@@ -123,9 +123,12 @@ export function mountUi(store: Store, tools: SheetTools, busy: () => boolean = (
   }
   chips.addEventListener('keydown', (event) => {
     const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
-    if (!forward && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return;
+    const ends = event.key === 'Home' || event.key === 'End';
+    if (!forward && !ends && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return;
     const index = SOLID_IDS.indexOf(store.get().solidId);
-    const next = SOLID_IDS[(index + (forward ? 1 : SOLID_IDS.length - 1)) % SOLID_IDS.length]!;
+    const next = ends
+      ? SOLID_IDS[event.key === 'Home' ? 0 : SOLID_IDS.length - 1]!
+      : SOLID_IDS[(index + (forward ? 1 : SOLID_IDS.length - 1)) % SOLID_IDS.length]!;
     store.setSolid(next);
     chipFor.get(next)?.focus();
     event.preventDefault();

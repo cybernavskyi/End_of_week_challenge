@@ -47,10 +47,11 @@ who has not yet cut by hand sees what cutting is.
 
 ## Decision log
 
-- 2026-12-18: when a net is already open the first cut waits longer (140 ms plus 400 ms times how
-  far open the solid is drawn) and the cutting lasts at least 550 ms times the same, so the old
-  net has folded shut before the last cut opens the new one. Without it a small solid jumped from
-  the old net half folded to the new one (second visitor pass).
+- 2026-12-18: when a net is already open the cutting waits until the solid is drawn folded shut
+  (asked of the view every 50 ms, for at most 2 s). First tried with a fixed wait, which a small
+  solid outran on a slow engine: the release pass saw new cuts painted on the old net while it was
+  still closing, and without any wait a small solid jumped from the old net half folded to the
+  new one (second visitor pass).
 - 2026-12-18: the show ends just before its last cut is loaded, and the performer calls back when
   a show ends or is stopped, so the status line and the smoke test see a finished state.
 - 2026-12-18: Rejoin all and a solid chip cancel a show even before its first cut (second review).
