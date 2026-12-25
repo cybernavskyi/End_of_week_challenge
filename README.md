@@ -24,8 +24,8 @@ it resets goes into one build: the agent proposes projects drawn from your own w
 
 ## The builds
 
-*Try it* opens the live build. *Behind the build* is its README: how it works, what was verified, its limits and, from
-Lightbox on, what the run cost.
+*Try it* opens the live build. *Behind the build* is its README: how it works, what was verified, its limits and what
+the run cost.
 
 <!-- BEGIN builds -->
 <!-- Generated from challenges.json by tools/build-readme.mjs. Edit the manifest, not this block. -->

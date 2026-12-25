@@ -1,7 +1,0 @@
-.plate-tools:has(#openRule) {
-  flex-wrap: wrap;
-}
-.plate-tools .views:has(#openRule) button {
-  white-space: nowrap;
-  padding-inline: clamp(5px, 0.63vw, 10px);
-}
