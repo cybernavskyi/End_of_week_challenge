@@ -120,6 +120,8 @@ export interface SoapNetApi {
   aim(from: Anchor, to: Anchor): Anchor;
   /** would this draw close a ring (and so burst a film)? No change is made. */
   closesRing(from: Anchor, to: Anchor): boolean;
+  /** ids of the films that would burst if this were drawn now: the longest on the ring it closes; empty if no ring */
+  doomed(from: Anchor, to: Anchor): readonly number[];
   draw(from: Anchor, to: Anchor): DrawResult;
   /** burst a film by hand */
   pop(film: number): boolean;
@@ -274,6 +276,8 @@ export interface ViewFrame {
   drag: { from: Vec2; to: Vec2; state: 'loose' | 'ok' | 'ring' | 'bad' } | null;
   /** what a press would take hold of */
   hover: Anchor | null;
+  /** films that are about to burst: under a closing ring's preview, or under a pointer whose tap would burst them */
+  doomed?: readonly number[];
   /** the best net, shown in gold under the soap; amount fades it in, 0 to 1 */
   ghost: { net: Solution; amount: number } | null;
   /** the compass charm: a glowing spot on the tray */

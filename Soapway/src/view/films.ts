@@ -13,7 +13,7 @@ const FILM_VERTEX = /* glsl */ `
   attribute vec4 iEnds; // ax, az, bx, bz
   attribute vec4 iLook; // bow, seed, flash, sheet opacity
   attribute vec4 iTint; // colour, amount
-  attribute vec3 iLine; // dashed, opacity, width
+  attribute vec3 iLine; // 1 dashed or 2 fraying, opacity, width
   varying vec4 vLook; varying vec4 vTint; varying vec3 vLine; varying vec2 vUv2; varying float vS; varying float vLen;
   vec2 along, side;
   void film() {
@@ -61,9 +61,15 @@ export class Films {
           vec3 c = mix(vec3(1.0), soap(300.0 + 260.0 * abs(vQ.y) + 60.0 * flow(vec2(vS, vLook.y), uTime), 1.0), 0.6);
           c = mix(c, vTint.rgb, vTint.a);
           float soft = max(0.0, 1.0 - d / 0.5);
-          float foot = 1.0 - smoothstep(0.03, 0.065, d);
-          float a = (0.42 * soft * soft + 0.5 * foot) * min(1.0, vLook.w);
-          gl_FragColor = vec4(c, 1.0) * a;
+          float a = 0.42 * soft * soft;
+          vec4 o = vec4(c, 1.0) * a;
+          // where the film stands on the water: a dark line in a soft shadow. This is the line that thorns judge.
+          float w = max(0.042, 1.5 / uPpu), px = 0.6 / uPpu;
+          float shadow = 0.34 * (1.0 - smoothstep(w, w + 0.16, d));
+          float foot = 0.80 * (1.0 - smoothstep(w - px, w + px, d));
+          vec3 dark = mix(uInk, vTint.rgb * 0.75, 0.7 * step(1.5, vLine.x));
+          o = mix(o, vec4(dark, 1.0), max(shadow, foot));
+          gl_FragColor = o * min(1.0, vLook.w);
         }`,
     });
     const sheet = material(shared, {
@@ -103,6 +109,10 @@ export class Films {
           float rim = exp(-ends * 9.0) * 0.35 + 0.30 * smoothstep(0.72, 1.0, v) + 0.14 * smoothstep(0.12, 0.0, v);
           float a = 0.40 + 0.24 * lum + 0.30 * fres + rim + 0.12 * sheen + 0.5 * vLook.z;
           col = mix(col, vTint.rgb, vTint.a);
+          // a film about to burst wears through in holes
+          float worn = step(1.5, vLine.x);
+          float hole = smoothstep(-0.25, 0.10, sin(vS * 9.0 + 2.0 * sin(v * 7.0 + t * 9.0)) + sin(v * 11.0 - vS * 4.0 + t * 7.0) + 0.55);
+          a *= mix(1.0, 0.25 + 0.75 * hole, worn);
           a = clamp(a, 0.0, 0.92) * vLook.w;
           gl_FragColor = vec4(min(col, 1.0) * a, a);
         }`,
@@ -135,7 +145,10 @@ export class Films {
           c = mix(c, vTint.rgb, min(1.0, vTint.a * 1.25));
           float a = all * mix(0.62, 1.0, core) * vLine.y;
           float dash = smoothstep(0.42, 0.48, abs(fract(vS / 0.42 - uTime * 0.6) - 0.5) + 0.2);
-          a *= mix(1.0, 1.0 - dash, vLine.x);
+          // fraying: torn at uneven gaps that jump about
+          float tear = step(0.30, fract(sin(floor(vS / 0.17) * 12.99 + floor(uTime * 9.0) * 4.1) * 43758.5));
+          float cut = smoothstep(0.40, 0.46, abs(fract(vS / 0.34) - 0.5));
+          a *= vLine.x > 1.5 ? (1.0 - cut) * mix(0.45, 1.0, tear) : mix(1.0, 1.0 - dash, vLine.x);
           c = mix(uInk, min(c, 1.0), core);
           gl_FragColor = vec4(c * a, a);
         }`,

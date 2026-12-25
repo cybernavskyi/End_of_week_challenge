@@ -122,6 +122,76 @@ describe('SoapNet', () => {
     expect(net.connected).toBe(true);
   });
 
+  it('names the films a draw would burst, and changes nothing by asking', () => {
+    const net = new SoapNet(pinsAt([-4, 0], [0, 1], [4.2, 0]), []);
+    const [, second] = link(net, [0, 1], [1, 2]);
+    const before = JSON.stringify(net.snapshot.films.map((f) => [f.id, f.a, f.b]));
+    expect(net.doomed(pin(net, 0), pin(net, 2))).toEqual([second!.ok && second!.film]);
+    expect(net.doomed(pin(net, 0), pin(net, 1))).toEqual([]);
+    expect(JSON.stringify(net.snapshot.films.map((f) => [f.id, f.a, f.b]))).toBe(before);
+    expect(net.snapshot.nodes.length).toBe(3);
+  });
+
+  it('dooms nothing when the draw closes no ring or is refused', () => {
+    const net = new SoapNet(square, [{ x: 0, y: 0, r: 0.4 }]);
+    link(net, [0, 1]);
+    expect(net.doomed(pin(net, 1), pin(net, 2))).toEqual([]);
+    link(net, [1, 2]);
+    expect(net.draw(pin(net, 0), pin(net, 2))).toEqual({ ok: false, reason: 'thorn' });
+    expect(net.doomed(pin(net, 0), pin(net, 2))).toEqual([]);
+  });
+
+  it('then bursts exactly the films it named, in 200 random games', () => {
+    let rings = 0;
+    let chains = 0;
+    let halves = 0;
+    for (let s = 0; s < 200; s++) {
+      const rng = mulberry(9000 + s);
+      const pins = scatter(4 + Math.floor(rng() * 6), rng);
+      const thorns: Thorn[] = [{ x: rng() * 6 - 3, y: rng() * 6 - 3, r: 0.45 }].filter(
+        (t) => s % 3 === 0 && pins.every((p) => Math.hypot(p.x - t.x, p.y - t.y) > 0.9),
+      );
+      const net = new SoapNet(pins, thorns);
+      const anchor = (): Anchor => {
+        const n = net.snapshot.films.length;
+        return n && rng() < 0.4 ? film(net, Math.floor(rng() * n), rng()) : pin(net, Math.floor(rng() * pins.length));
+      };
+      for (let i = 0; i < 25; i++) {
+        net.step(rng() * 0.1); // often still moving, so that some junctions hold two films
+        const at = new Map(net.snapshot.nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
+        const old = new Map(net.snapshot.films.map((f) => [f.id, [at.get(f.a)!, at.get(f.b)!] as const]));
+        const from = anchor();
+        const to = anchor();
+        const named = net.doomed(from, to);
+        expect([...old.keys()]).toEqual(net.snapshot.films.map((f) => f.id));
+        const cut = [from, net.aim(from, to)].flatMap((a) => (a.type === 'film' ? [a.film] : []));
+        const r = net.draw(from, to);
+        expect(named.length > 0).toBe(r.ok && r.ring);
+        const left = new Set(net.snapshot.films.map((f) => f.id));
+        const gone = [...old.keys()].filter((id) => !left.has(id));
+        // A film cut by an end of the new one may lose either part; the part that stays can keep the id.
+        expect(gone.filter((id) => !named.includes(id))).toEqual([]);
+        expect(named.filter((id) => left.has(id) && !cut.includes(id))).toEqual([]);
+        if (!named.length) continue;
+        rings++;
+        if (named.length > 1) chains++;
+        if (named.some((id) => cut.includes(id))) halves++;
+        const now = new Map(net.snapshot.nodes.map((n) => [n.id, n]));
+        const size = [...old].reduce((t, [, [a, b]]) => t + Math.hypot(a.x - b.x, a.y - b.y), 0);
+        const fresh = net.snapshot.films.find((f) => r.ok && f.id === r.film)!;
+        const kept = net.length - Math.hypot(now.get(fresh.a)!.x - now.get(fresh.b)!.x, now.get(fresh.a)!.y - now.get(fresh.b)!.y);
+        const lost = size - kept;
+        const namedSize = named.reduce((t, id) => t + Math.hypot(old.get(id)![0].x - old.get(id)![1].x, old.get(id)![0].y - old.get(id)![1].y), 0);
+        if (named.some((id) => cut.includes(id))) expect(lost).toBeLessThan(namedSize + 1e-9);
+        else expect(lost).toBeCloseTo(namedSize, 9);
+        expect(lost).toBeGreaterThan(0);
+      }
+    }
+    expect(rings).toBeGreaterThan(500);
+    expect(chains).toBeGreaterThan(10);
+    expect(halves).toBeGreaterThan(50);
+  });
+
   it('sees no ring between separate pieces', () => {
     const net = new SoapNet(square, []);
     link(net, [0, 1]);

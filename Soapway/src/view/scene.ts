@@ -3,7 +3,7 @@ import { Color, Group, type Mesh, PerspectiveCamera, Scene, Vector3, WebGLRender
 import {
   type Board, type Burst, type Film, type Insets, type NetNode, type NetSnapshot, type ThemeId, type Vec2, type ViewApi, type ViewFrame,
 } from '../contracts';
-import { BUBBLE, Bubbles, DROPLET, HALO, HOLD, Marks, Particles, RING, SPOT, STAR, TIP } from './effects';
+import { BANG, BUBBLE, Bubbles, DROPLET, HALO, HOLD, Marks, Particles, RING, SPOT, STAR, TIP } from './effects';
 import { Films, Ghost } from './films';
 import { FILM_H, makeShared, PICK_H, setHex, turn } from './glsl';
 import { Props } from './props';
@@ -32,6 +32,7 @@ const WHITE = hex('#ffffff');
 const GOLD = hex('#ffd23f');
 const WARN = hex('#ff9f1c');
 const BAD = hex('#ff3b3b');
+const DOOM = hex('#ff4a1f');
 // the light of the afternoon and of the evening
 const HONEY = hex('#ffe3a1');
 const ROSE = hex('#ffb59c');
@@ -200,7 +201,7 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
     return free < 0 ? -1 : -2 - free;
   }
 
-  function drawFilm(net: NetSnapshot, film: Film, hot: boolean, dt: number): void {
+  function drawFilm(net: NetSnapshot, film: Film, hot: boolean, doomed: boolean, dt: number): void {
     const a = nodeOf(net, film.a), b = nodeOf(net, film.b);
     if (!a || !b) return;
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -230,7 +231,13 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
     slotX[s] = mx;
     slotY[s] = my;
     const flash = reduced ? 0 : 0.8 * Math.exp(-slotAge[s]! * 5);
-    films.push(a.x, a.y, b.x, b.y, bow[s]!, film.id * 0.37 % 5, flash + (hot ? 0.12 : 0), 1, WHITE, 0, 0, 1, hot ? 1.35 : 1);
+    if (doomed) {
+      // trembles, frays and glows red, with a burst mark that swells at its middle
+      const k = reduced ? 0 : Math.min(0.10, len * 0.05), shake = k * (Math.sin(time * 71) + 0.6 * Math.sin(time * 113 + 1));
+      films.push(a.x, a.y, b.x, b.y, bow[s]! + shake, film.id * 0.37 % 5, 0, 1, DOOM, 0.72, 2, 1, 1.5);
+      const at = 0.75 * (bow[s]! + shake) / len;
+      topMarks.push(BANG, mx + dy * at, my - dx * at, Math.max(0.34, 13 * unitsPerPixel) * (reduced ? 1 : 1 + 0.16 * Math.sin(time * 13)), DOOM, 1);
+    } else films.push(a.x, a.y, b.x, b.y, bow[s]!, film.id * 0.37 % 5, flash + (hot ? 0.12 : 0), 1, WHITE, 0, 0, 1, hot ? 1.35 : 1);
     if (lastN < SLOTS) {
       const k = lastN++ * 4;
       last[k] = a.x;
@@ -304,6 +311,7 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
         );
       }
       tray.ripple(a.x + dx / 2, a.y + dy / 2, reduced ? 0.4 : 1);
+      if (kind === 'thorn') props.anger(a.x, a.y, e.x, e.y);
     } else if (kind === 'perfect') {
       const n = Math.round(300 * few), m = Math.max(1, lastN);
       let total = 0;
@@ -381,7 +389,7 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
     const hover = frame.hover;
     for (let i = 0; i < net.films.length; i++) {
       const f = net.films[i]!;
-      drawFilm(net, f, !frame.drag && hover !== null && hover.type === 'film' && hover.film === f.id, dt);
+      drawFilm(net, f, !frame.drag && hover !== null && hover.type === 'film' && hover.film === f.id, frame.doomed !== undefined && frame.doomed.includes(f.id), dt);
     }
     for (let i = 0; i < SLOTS; i++) if (!seen[i]) slotId[i] = -1;
     if (frame.drag) drawDrag(frame.drag, dt);

@@ -11,3 +11,7 @@ Goal: `setBoard(board, false)` places without the drop; `setWater(0..2)` changes
 - While a film is pulled, `hover` is drawn as a wide ring (radius at least 38 CSS px) in the colour of the drag state; marks
   are drawn over the pins, so no pin hides them.
 - Dev page: `water=0|1|2`, `finger=1`.
+- 2026-12-25, after a playtest: `frame.doomed` films turn red, tremble, fray and carry a burst mark; every film has a dark
+  foot line in a soft shadow on the water (the line thorns are judged by); thorns wear a striped ring whose outer edge is
+  the true radius; `burst('thorn', a, b)` makes the nearest thorn redden, swell and hop for 0.6 s (redden only with
+  reduced motion). Dev page: `doomed=4,11`.

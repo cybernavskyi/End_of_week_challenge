@@ -1,5 +1,5 @@
 // Dev page for the picture alone, with a fixed net. Query: theme, drag=loose|ok|ring|bad, ghost, hover=pin|film, mark,
-// lonely, title, reduced, move, water=0|1|2, finger (the drag ends on a pin that will hold it), top/right/bottom/left insets. window.demo drives it from a script.
+// lonely, doomed=<film ids>, title, reduced, move, water=0|1|2, finger (the drag ends on a pin that will hold it), top/right/bottom/left insets. window.demo drives it from a script.
 import { type Board, type Burst, type NetSnapshot, type Pin, type ThemeId, type Vec2, type ViewFrame } from '../src/contracts';
 import { createView } from '../src/view/scene';
 
@@ -49,6 +49,7 @@ const frame: ViewFrame = {
   hover: hover === 'pin' ? { type: 'pin', pin: 1, x: -0.4, y: 4.3 } : hover === 'film' ? { type: 'film', film: 10, t: 0.5, x: 2.35, y: 2.15 } : null,
   ghost: q.has('ghost') ? { net: board.best, amount: 1 } : null,
   mark: q.has('mark') ? { x: -0.7, y: 0.9 } : null,
+  doomed: q.has('doomed') ? q.get('doomed')!.split(',').map(Number) : [],
   lonely: q.has('lonely') ? [1, 5, 6] : [],
 };
 

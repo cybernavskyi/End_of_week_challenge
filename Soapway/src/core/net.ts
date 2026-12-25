@@ -185,6 +185,30 @@ export class SoapNet implements SoapNetApi {
     return a !== null && b !== null && this.path(a, b) !== null;
   }
 
+  /**
+   * Ids of the films that would burst if this were drawn now; empty if nothing would, a refused draw included.
+   * An end on a film cuts that film in two, and the ring may burst only one of the parts: its id stands for either.
+   */
+  doomed(from: Anchor, target: Anchor): readonly number[] {
+    const to = this.aim(from, target);
+    const pa = this.place(from);
+    const pb = this.place(to);
+    if (!pa || !pb || this.isSame(from, to) || hitsThorn(pa, pb, this.thorns) || !this.closesRing(from, to)) return [];
+    // Drawn on a copy, so that the answer is draw's own.
+    const twin = this.copy();
+    const cut = new Map<number, number>();
+    const grip = (end: Anchor) => {
+      if (end.type === 'film') cut.set(twin.nextFilm, end.film);
+      return twin.grip(end);
+    };
+    const a = grip(from);
+    const b = grip(to);
+    const old = twin.path(a, b);
+    if (!old) return [];
+    twin.addFilm(a, b);
+    return twin.longest(old).map((f) => cut.get(f.id) ?? f.id);
+  }
+
   draw(from: Anchor, target: Anchor): DrawResult {
     const to = this.aim(from, target);
     const pa = this.place(from);
@@ -202,6 +226,10 @@ export class SoapNet implements SoapNetApi {
 
   /** A ring cannot stand: of the films that were there before, the longest bursts. */
   private breakRing(old: readonly Link[]): void {
+    this.burst(this.longest(old), 'ring');
+  }
+
+  private longest(old: readonly Link[]): Link[] {
     let longest: Link[] = [];
     let most = -1;
     for (const f of old) {
@@ -212,7 +240,7 @@ export class SoapNet implements SoapNetApi {
         longest = chain;
       }
     }
-    this.burst(longest, 'ring');
+    return longest;
   }
 
   pop(film: number): boolean {
@@ -562,6 +590,24 @@ export class SoapNet implements SoapNetApi {
   }
 
   // ------------------------------------------------------------ the graph
+
+  /** The same films between the same nodes, with the same ids. */
+  private copy(): SoapNet {
+    const twin = new SoapNet(this.pins, this.thorns);
+    twin.nodes.length = 0;
+    const at = new Map<number, Node>();
+    for (const n of this.nodes) {
+      twin.nextNode = n.id;
+      at.set(n.id, twin.addNode(n.x, n.y, n.pin));
+    }
+    for (const f of this.films) {
+      twin.nextFilm = f.id;
+      twin.addFilm(at.get(f.a)!, at.get(f.b)!);
+    }
+    twin.nextNode = this.nextNode;
+    twin.nextFilm = this.nextFilm;
+    return twin;
+  }
 
   private addNode(x: number, y: number, pin: number): Node {
     const n: Node = { id: this.nextNode++, pin, x, y, vx: 0, vy: 0, films: [], diag: 0, rx: 0, ry: 0, up: null, upW: 0, mark: 0 };

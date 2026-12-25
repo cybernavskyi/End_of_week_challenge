@@ -9,6 +9,8 @@ import { type Theme } from './themes';
 
 const CAP = 32;
 const BEADS = 48;
+/** how long a thorn shows that it burst a film, seconds */
+const ANGER = 0.6;
 
 const SOLID_VERTEX = /* glsl */ `
   varying vec3 vN; varying vec3 vW; varying vec3 vO; varying vec3 vC;
@@ -114,6 +116,8 @@ export class Props {
   private readonly bob = new Float32Array(CAP);
   /** a short hop of a pin that was just joined, seconds left */
   private readonly hop = new Float32Array(CAP);
+  /** seconds left of a thorn's anger after it burst a film */
+  private readonly hit = new Float32Array(CAP);
   still = false;
 
   constructor(root: Group, shared: Shared) {
@@ -167,7 +171,10 @@ export class Props {
           if (vPart > 2.5) { base = mix(uBurr, vec3(1.0, 0.45, 0.45), 0.7); shine = 0.0; }
           else if (vPart > 1.5) { base = vec3(0.13, 0.09, 0.12); shine = 1.0; }
           else if (vPart > 0.5) { base = vec3(1.0, 0.95, 0.82); }
-          gl_FragColor = vec4(gloss(base, N, V, shine), 1.0);
+          float hit = vC.r; // the instance colour carries the anger
+          vec3 c = gloss(base, N, V, shine);
+          c = mix(c, vPart > 0.5 && vPart < 1.5 ? vec3(1.0, 0.98, 0.75) : vec3(1.0, 0.33, 0.20), vPart > 1.5 ? 0.0 : 0.85 * hit);
+          gl_FragColor = vec4(c, 1.0);
         }`,
     }));
     const bead = lathe([[0.0, 0], [0.09, 0], [0.05, 0.05], [0.034, 0.12], [0.034, H - 0.1]], H, 0.125, -1.2);
@@ -189,15 +196,19 @@ export class Props {
       blend: true,
       uniforms: { uSand: this.sandC },
       vertex: /* glsl */ `
-        varying vec2 vQ; varying vec2 vP;
+        varying vec2 vQ; varying vec2 vP; varying float vHit;
         void main() {
-          vQ = position.xz * 1.12;
+          vHit = 0.0;
+          #ifdef USE_INSTANCING_COLOR
+            vHit = instanceColor.r;
+          #endif
+          vQ = position.xz * 1.35;
           vec4 w = modelMatrix * instanceMatrix * vec4(vQ.x, 0.0, vQ.y, 1.0);
           vP = w.xz; w.y = 0.01;
           gl_Position = projectionMatrix * viewMatrix * w;
         }`,
       fragment: /* glsl */ `
-        uniform vec3 uSand; varying vec2 vQ; varying vec2 vP;
+        uniform vec3 uSand; varying vec2 vQ; varying vec2 vP; varying float vHit;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
         void main() {
           float r = length(vQ), w = fwidth(r);
@@ -209,9 +220,17 @@ export class Props {
           vec2 g = vP * 11.0; vec2 cell = floor(g); float h = hash(cell);
           vec2 at = fract(g) - 0.5 - 0.5 * (vec2(h, hash(cell + 7.0)) - 0.5);
           c *= 1.0 + (h - 0.62) * 0.34 * (1.0 - smoothstep(0.13, 0.25, length(at)));
-          c = mix(c, uSand * vec3(0.74, 0.60, 0.46), smoothstep(0.90, 0.93, r));
-          float wet = 0.30 * (1.0 - smoothstep(1.0, 1.12, r)) * (1.0 - disc);
-          gl_FragColor = vec4(c, 1.0) * disc + vec4(uInk, 1.0) * wet;
+          // danger tape: its outer edge is the true radius
+          float turns = atan(vQ.y, vQ.x) / 6.28318 * 18.0 + r * 1.4 + uTime * 0.12;
+          float band = abs(fract(turns) - 0.5), bw = fwidth(vQ.x) / 0.349 * 1.5;
+          vec3 tape = mix(vec3(1.0, 0.27, 0.22), vec3(1.0, 0.96, 0.90), smoothstep(0.25 - bw, 0.25 + bw, band));
+          c = mix(c, uInk, 0.55 * smoothstep(0.77 - w, 0.77 + w, r));
+          c = mix(c, tape, smoothstep(0.80 - w, 0.80 + w, r));
+          c = mix(c, uInk, 0.8 * smoothstep(0.96 - w, 0.96 + w, r));
+          c = mix(c, vec3(1.0, 0.45, 0.30), 0.6 * vHit);
+          float out0 = max(0.0, 1.0 - (r - 1.0) / 0.34) * (1.0 - disc);
+          float wet = out0 * out0 * (0.42 + 0.06 * sin(uTime * 2.5) + 0.5 * vHit);
+          gl_FragColor = vec4(c, 1.0) * disc + vec4(vec3(1.0, 0.36, 0.26), 1.0) * wet;
         }`,
     }));
     this.shade = this.make(root, flat, 3, CAP * 2, material(shared, {
@@ -263,6 +282,7 @@ export class Props {
     if (falling) {
       this.bob.fill(0);
       this.hop.fill(0);
+      this.hit.fill(0);
     }
     this.paint();
   }
@@ -283,6 +303,24 @@ export class Props {
   hopAt(x: number, y: number): void {
     if (!this.board || this.still) return;
     for (const p of this.board.pins) if (Math.hypot(p.x - x, p.y - y) < 0.3 && p.id < CAP) this.hop[p.id] = 0.42;
+  }
+
+  /** The thorn nearest to a burst film shows that it was the one. */
+  anger(ax: number, ay: number, bx: number, by: number): void {
+    const b = this.board;
+    if (!b) return;
+    let best = -1, least = Infinity;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    for (let i = 0; i < b.thorns.length && i < CAP; i++) {
+      const t = b.thorns[i]!;
+      const u = Math.min(1, Math.max(0, ((t.x - ax) * dx + (t.y - ay) * dy) / l2));
+      const d = Math.hypot(ax + dx * u - t.x, ay + dy * u - t.y) - t.r;
+      if (d < least) {
+        least = d;
+        best = i;
+      }
+    }
+    if (best >= 0) this.hit[best] = ANGER;
   }
 
   /** Returns the index in board.pins of a pin that lands in this step, or -1. */
@@ -324,15 +362,25 @@ export class Props {
         const t = b.thorns[i]!;
         const g = this.still ? 1 : Math.min(1, Math.max(0, (this.age - 0.1 - i * 0.06) / 0.35));
         const grow = g * (1 + 0.5 * Math.sin(g * Math.PI)) * t.r * 1.3;
+        // angry: swells at once, hops, and calms down
+        const left = this.hit[i] = Math.max(0, this.hit[i]! - dt), u = 1 - left / ANGER;
+        const hot = left > 0 ? Math.min(1, u * 14) * (1 - u) ** 0.7 : 0;
+        const puff = this.still ? 0 : hot * (0.55 + 0.10 * Math.sin(u * 40));
+        const leap = this.still || left <= 0 ? 0 : 0.75 * Math.abs(Math.sin(u * Math.PI * 1.8)) * (1 - u);
+        this.c.setRGB(hot, 0, 0);
+        this.burrs.setColorAt(i, this.c);
+        this.sand.setColorAt(i, this.c);
         this.m.makeScale(t.r * g, 1, t.r * g).setPosition(t.x, 0, -t.y);
         this.sand.setMatrixAt(i, this.m);
         const sway = this.still ? 0 : 0.10 * Math.sin(time * 1.3 + i * 2);
-        this.m.makeRotationY(sway).scale(this.v.set(grow, grow * (1 + 0.025 * Math.sin(time * 2.1 + i)), grow)).setPosition(t.x, 0, -t.y);
+        this.m.makeRotationY(sway).scale(this.v.set(grow * (1 + puff), grow * (1 + puff * 0.8 + 0.025 * Math.sin(time * 2.1 + i)), grow * (1 + puff))).setPosition(t.x, leap, -t.y);
         this.burrs.setMatrixAt(i, this.m);
         this.m.makeScale(t.r * 0.8 * g, 1, t.r * 0.8 * g).setPosition(t.x, 0, -t.y);
         this.shade.setMatrixAt(shades++, this.m);
       }
       this.sand.count = this.burrs.count = n;
+      if (this.sand.instanceColor) this.sand.instanceColor.needsUpdate = true;
+      if (this.burrs.instanceColor) this.burrs.instanceColor.needsUpdate = true;
     } else this.sand.count = this.burrs.count = 0;
     this.pins.count = pins;
     this.pearls.count = pearls;

@@ -218,7 +218,7 @@ export class Bubbles {
 }
 
 const MARKS = 24;
-export const RING = 0, TIP = 1, SPOT = 2, HALO = 3, HOLD = 4;
+export const RING = 0, TIP = 1, SPOT = 2, HALO = 3, HOLD = 4, BANG = 5;
 
 /** Rings and glows that point things out: `floor` ones lie in the tray, the others face the eye at film height. */
 export class Marks {
@@ -274,6 +274,13 @@ export class Marks {
             c = vec4(vTint.rgb, 1.0) * max(glow, ring);
             c = mix(c, vec4(uInk, 1.0), 0.7 * lineA);
             c = mix(c, vec4(mix(vTint.rgb, vec3(1.0), 0.9 - 1.6 * r), 1.0), star);
+          } else if (vKind > 4.5) {       // comic burst: this film is about to go
+            float n = atan(vQ.y, vQ.x) * 9.0 / 6.28318;
+            float tip = 1.0 - 2.0 * abs(fract(n) - 0.5);
+            float edge = mix(0.60, 0.94, 1.0 - tip) , ww = w * 1.6;
+            float body = 1.0 - smoothstep(edge - 0.10 - ww, edge - 0.10, r), rim = 1.0 - smoothstep(edge - ww, edge, r);
+            vec3 k = mix(vec3(1.0, 0.97, 0.80), vTint.rgb, smoothstep(0.18, 0.42, r));
+            c = vec4(mix(uInk, k, body), 1.0) * rim;
           } else if (vKind > 3.5) {       // target of the pulled film: a wide ring with four ticks turning round it
             float px = vR * uPpu, d = abs(r - 0.86) * px;
             float turn = atan(vQ.y, vQ.x) + uTime * 0.9;
