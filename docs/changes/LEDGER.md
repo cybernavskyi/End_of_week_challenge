@@ -620,3 +620,4 @@
 | EOWC-CHG-20261225-009 | Soapway: films about to burst show it, thorns show their reach and own up |
 | EOWC-FIX-20261225-010 | Soapway: a net through an optional pearl can no longer beat the shortest net |
 | EOWC-CHG-20261225-011 | Soapway: the game around the soap, run of the day, sound, three languages, first findings fixed |
+| EOWC-CHG-20261225-012 | Soapway: a page that checks the solver and the soap in the visitor's browser |

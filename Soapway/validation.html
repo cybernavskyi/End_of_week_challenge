@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Soapway: is the shortest net really the shortest?</title>
+    <meta name="description" content="The solver of the game Soapway, checked in your own browser against known answers and against every arrangement there is." />
+    <meta name="theme-color" content="#c9f0ee" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke='%230e3b47' stroke-width='3'%3E%3Cpath d='M9 10l9 14m0 0L9 38m9-14h13m0 0l8-14m-8 14l8 14' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M9 10l9 14m0 0L9 38m9-14h13m0 0l8-14m-8 14l8 14' stroke='%235fd3cf' stroke-width='4' stroke-linecap='round'/%3E%3Cg fill='%23ff8a73'%3E%3Ccircle cx='9' cy='10' r='6'/%3E%3Ccircle cx='9' cy='38' r='6'/%3E%3Ccircle cx='39' cy='10' r='6'/%3E%3Ccircle cx='39' cy='38' r='6'/%3E%3C/g%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="home"><a href="./">Back to Soapway</a></p>
+        <h1>Is the shortest net really the shortest?</h1>
+        <p class="lead">
+          Soapway calls a net perfect when it is as short as the pins allow. That is a strong word, so this page puts
+          the game’s own solver and its own soap to the test, here in your browser, while you watch.
+        </p>
+      </header>
+
+      <section aria-labelledby="h-known">
+        <h2 id="h-known">1. Answers known without a computer</h2>
+        <p>For a few arrangements of pins the shortest length can be worked out on paper. The solver is not told any of them.</p>
+        <ul id="cases" class="cases"></ul>
+        <p id="v-known" class="verdict" role="status">Working…</p>
+      </section>
+
+      <section aria-labelledby="h-brute">
+        <h2 id="h-brute">2. Every arrangement, one by one</h2>
+        <p>
+          The solver skips arrangements it can prove hopeless. Here nothing is skipped: on small random boards each way of
+          joining the pins through meeting points is pulled tight by a separate, much slower piece of code, and the shortest
+          result is compared with the solver’s.
+        </p>
+        <div class="wide">
+          <table>
+            <thead>
+              <tr><th scope="col">Pins</th><th scope="col">Ways per board</th><th scope="col">Boards</th><th scope="col">Ways tried</th><th scope="col">Largest difference, parts per million</th></tr>
+            </thead>
+            <tbody id="brute"></tbody>
+          </table>
+        </div>
+        <p id="v-brute" class="verdict" role="status">Waiting…</p>
+      </section>
+
+      <section aria-labelledby="h-soap">
+        <h2 id="h-soap">3. How often does soap find it by itself?</h2>
+        <p>
+          Soap always shortens the arrangement it is in, but it never goes looking for a better one. Two simple players join
+          the same random pins, and neither ever bursts a film to try again. The <b>nearest first</b> player joins the closest
+          pieces first, then lets the soap rest. The <b>any order</b> player joins two random pins at a time and lets the soap
+          rest after each.
+        </p>
+        <ul class="legend" aria-label="Colours">
+          <li><i class="near"></i>Nearest first</li>
+          <li><i class="random"></i>Any order</li>
+        </ul>
+        <h3>Nets that are the shortest possible, %</h3>
+        <div id="c-share" class="chart"></div>
+        <h3>How much longer the others are, on average, %</h3>
+        <div id="c-over" class="chart"></div>
+        <p id="v-soap" class="verdict" role="status">Waiting…</p>
+        <p><button id="more" type="button" disabled>Counting…</button></p>
+        <details>
+          <summary>The same in numbers</summary>
+          <div class="wide">
+            <table>
+              <thead>
+                <tr><th scope="col" rowspan="2">Pins</th><th scope="col" rowspan="2">Boards</th><th scope="colgroup" colspan="2">Shortest, %</th><th scope="colgroup" colspan="2">Others longer by, %</th></tr>
+                <tr><th scope="col">Nearest first</th><th scope="col">Any order</th><th scope="col">Nearest first</th><th scope="col">Any order</th></tr>
+              </thead>
+              <tbody id="numbers"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="note">
+          The pins fall anywhere in the square the game uses, at least 1.3 apart. The game itself prefers boards on which the
+          obvious net is not the best, so it is harder than this. A net counts as the shortest when it is within 0.01% of the
+          solver’s. The thin lines show the range the true share lies in with 95% confidence. Everybody gets the same boards,
+          and “Run more” adds new ones.
+        </p>
+      </section>
+    </main>
+    <noscript><p class="lead">This page computes everything live and needs JavaScript.</p></noscript>
+    <script type="module" src="./src/validation/main.ts"></script>
+  </body>
+</html>

@@ -1,59 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Solution, Thorn, Vec2 } from '../../src/contracts';
 import { hitsThorn, segDist } from '../../src/core/geom';
-import { mulberry } from '../../src/core/rng';
 import { solve } from '../../src/core/steiner';
+import { relaxed, scatter, topologies } from '../../src/validation/brute';
 
 const S3 = Math.sqrt(3);
 const ring = (n: number, r: number, turn = 0.3): Vec2[] =>
   Array.from({ length: n }, (_, i) => ({ x: r * Math.cos((2 * Math.PI * i) / n + turn), y: r * Math.sin((2 * Math.PI * i) / n + turn) }));
-
-function scatter(n: number, seed: number, gap = 1.3): Vec2[] {
-  const r = mulberry(seed);
-  const pins: Vec2[] = [];
-  while (pins.length < n) {
-    const p = { x: r() * 8.8 - 4.4, y: r() * 8.8 - 4.4 };
-    if (pins.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= gap)) pins.push(p);
-  }
-  return pins;
-}
-
-/** Every full topology over the pins, as edge lists; junctions are numbered from n. */
-function* topologies(n: number): Generator<[number, number][]> {
-  function* grow(edges: [number, number][], p: number): Generator<[number, number][]> {
-    if (p === n) {
-      yield edges;
-      return;
-    }
-    const s = n + p - 2;
-    for (let e = 0; e < edges.length; e++) {
-      const [a, b] = edges[e]!;
-      yield* grow([...edges.slice(0, e), ...edges.slice(e + 1), [a, s], [b, s], [p, s]], p + 1);
-    }
-  }
-  yield* grow([[0, 1]], 2);
-}
-
-/** Shortest length of one topology by plain coordinate descent on a slightly smoothed length: slow, but shares nothing with the solver. */
-function relaxed(pins: readonly Vec2[], edges: readonly [number, number][]): { length: number; at: Vec2[] } {
-  const n = pins.length;
-  const at = [...pins.map((p) => ({ ...p })), ...Array.from({ length: n - 2 }, (_, i) => ({ x: 0.01 * i, y: 0.013 * i }))];
-  const near = at.map((_, i) => edges.filter((e) => e.includes(i)).map(([a, b]) => (a === i ? b : a)));
-  for (let sweep = 0; sweep < 1500; sweep++) {
-    const soft = Math.max(1e-12, 0.1 * 0.97 ** sweep);
-    for (let j = n; j < at.length; j++) {
-      let [sx, sy, sw] = [0, 0, 0];
-      for (const q of near[j]!) {
-        const w = 1 / Math.sqrt((at[q]!.x - at[j]!.x) ** 2 + (at[q]!.y - at[j]!.y) ** 2 + soft * soft);
-        sx += w * at[q]!.x;
-        sy += w * at[q]!.y;
-        sw += w;
-      }
-      at[j] = { x: sx / sw, y: sy / sw };
-    }
-  }
-  return { at, length: edges.reduce((s, [a, b]) => s + Math.hypot(at[a]!.x - at[b]!.x, at[a]!.y - at[b]!.y), 0) };
-}
 
 /** Would the soap rest in this relaxed tree? Nodes with no film between them count as one point. */
 function stands(n: number, at: readonly Vec2[], edges: readonly [number, number][]): boolean {
