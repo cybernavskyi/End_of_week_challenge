@@ -82,13 +82,14 @@ const at = (page, x, y) => W(page, ([sx, sy]) => {
   return { x: (b.view.x + sx * b.view.scale) / dpr, y: (b.view.y + sy * b.view.scale) / dpr };
 }, [x, y]);
 
-async function drag(page, pts, steps = 12) {
+async function drag(page, pts, steps = 12, pauseMs = 0) {
   const p0 = await at(page, pts[0][0], pts[0][1]);
   await page.mouse.move(p0.x, p0.y);
   await page.mouse.down();
   for (let i = 1; i < pts.length; i++) {
     const p = await at(page, pts[i][0], pts[i][1]);
     await page.mouse.move(p.x, p.y, { steps });
+    if (pauseMs) await page.waitForTimeout(pauseMs);
   }
   await page.mouse.up();
 }
@@ -220,7 +221,8 @@ try {
 
     await page.click('#dock .jar >> nth=1');
     await tool(page, 'Sprinkle');
-    await drag(page, [[0.3, 0.3], [0.6, 0.35], [0.9, 0.3]], 6);
+    // The brush throws at most once in 70 ms: without the pauses a fast machine ends the drag first.
+    await drag(page, [[0.3, 0.3], [0.45, 0.325], [0.6, 0.35], [0.75, 0.325], [0.9, 0.3]], 3, 90);
     await run(page, 1);
     s = await state(page);
     check(s.ops > 12, `desktop: dragging the brush sprinkles droplets (${s.ops} operations)`);
