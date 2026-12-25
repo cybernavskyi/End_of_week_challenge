@@ -33,3 +33,9 @@ brute force over all topologies at n = 5 and 6; rest never shorter than `solve`;
   is then usually missed and the best of 160 tries is returned.
 - Extra export: `replay(pins, thorns, goal)` in `board.ts` draws a known net on fresh soap by legal draws.
 - Known limit: two films may cross without joining (the rules in architecture.md have none for it).
+- 2026-12-25, later: films that cross now join (`ruleCross`), so the limit above no longer holds.
+- Boards: among thorns a net through a pearl pin could be shorter than `best`, because the pearl lets films bend round a
+  thorn. A candidate is now rejected unless every net through any of its pearl pins is at least 0.4% longer. The last
+  resort has neither thorns nor pearls. Bosses take as long as before: 9 pins, 4 thorns 0.5 s on average, 1.5 s longest.
+- Net: `doomed` runs the draw on a copy of the net, so it names what `draw` bursts. A film cut by an end of the new film
+  loses only one part; its id stands for either part.

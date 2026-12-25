@@ -618,3 +618,4 @@
 | EOWC-CHG-20261225-007 | Soapway: a light for each water, a steeper camera on phones, pins that move by hand |
 | EOWC-CHG-20261225-008 | Soapway: the run, charms, doors, shop and the workshop, with a balance bot |
 | EOWC-CHG-20261225-009 | Soapway: films about to burst show it, thorns show their reach and own up |
+| EOWC-FIX-20261225-010 | Soapway: a net through an optional pearl can no longer beat the shortest net |

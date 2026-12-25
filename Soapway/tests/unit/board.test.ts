@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BoardSpec, Vec2 } from '../../src/contracts';
+import type { Board, BoardSpec, Vec2 } from '../../src/contracts';
 import { greedyLength, makeBoard, replay } from '../../src/core/board';
 import { hitsThorn, segDist } from '../../src/core/geom';
 import { solve } from '../../src/core/steiner';
@@ -88,6 +88,44 @@ describe('makeBoard', () => {
     const b = makeBoard(spec({ kind: 'thorns', pins: 3, thorns: 4, minGap: 0.5 }));
     expect(b.pins.length).toBe(3);
     expect(b.best.length).toBeGreaterThan(0);
+  });
+});
+
+describe('pearl pins among thorns', () => {
+  /** Shortest net over the required pins and at least one pearl pin, as a share of the best; null if none within 2%. */
+  const throughPearls = (b: Board): number | null => {
+    const own = b.pins.filter((p) => p.kind === 'pin');
+    const pearls = b.pins.filter((p) => p.kind === 'pearl');
+    let least: number | null = null;
+    for (let set = 1; set < 1 << pearls.length; set++) {
+      const all = [...own, ...pearls.filter((_, i) => set & (1 << i))];
+      const s = solve(all, b.thorns, Math.max(1, (b.best.length * 1.02) / solve(all)!.length));
+      if (s) least = Math.min(least ?? Infinity, s.length / b.best.length);
+    }
+    return least;
+  };
+
+  it('never make a net shorter than the best one', () => {
+    const asked = [[5, 2, 1], [7, 2, 1], [9, 3, 1], [6, 2, 2]] as const;
+    let near = 0;
+    for (const [pins, thorns, pearls] of asked) for (let seed = 1; seed <= 12; seed++) {
+      const b = makeBoard(spec({ seed: seed * 101, kind: 'boss', pins, thorns, pearls, minGap: 0.04 }));
+      expect(b.pins.length).toBe(pins + pearls);
+      expect(b.thorns.length).toBe(thorns);
+      const share = throughPearls(b);
+      if (share === null) continue;
+      near++;
+      expect(share, JSON.stringify(b.spec)).toBeGreaterThanOrEqual(1.004);
+    }
+    // the check above looked at something
+    expect(near).toBeGreaterThan(0);
+  });
+
+  it('are left out with the thorns when no such board can be made', () => {
+    const b = makeBoard(spec({ kind: 'boss', pins: 3, thorns: 30, pearls: 1 }));
+    expect(b.thorns).toEqual([]);
+    expect(b.pins.every((p) => p.kind === 'pin')).toBe(true);
+    expect(b.best.length).toBeCloseTo(solve(b.pins)!.length, 9);
   });
 });
 

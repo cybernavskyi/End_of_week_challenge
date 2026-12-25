@@ -14,6 +14,8 @@ const THORN_CLEAR = 0.45;
 /** The best net keeps at least this far from every thorn. */
 const GRAZE = 0.1;
 const PEARL_OFF = [1.0, 2.2] as const;
+/** With thorns, a net that takes in pearl pins must be longer than the best one by at least this share. */
+const PEARL_COST = 4e-3;
 /** A redrawn net counts as the best one within this share. */
 const REPLAY_SLACK = 5e-4;
 
@@ -52,10 +54,28 @@ function candidate(spec: BoardSpec, n: number, rng: Rng, easy: boolean, above: n
   if (!pearls) return null;
   const board = finish(spec, pins, set.thorns, pearls, set.best);
   if (!Number.isFinite(board.gap) || board.gap <= above) return null;
+  if (pearlsPay(pins, set.thorns, pearls, set.best)) return null;
   return replay(board.pins, board.thorns, board.best) ? board : null;
 }
 
-/** Last resort: the pins alone, which can always be solved. */
+/**
+ * Could a net through some of the pearl pins be as short as the best one? A pin lets films bend round a thorn,
+ * so with thorns it can; without them one more pin never shortens a net.
+ */
+function pearlsPay(pins: readonly Vec2[], thorns: readonly Thorn[], pearls: readonly Vec2[], best: Solution): boolean {
+  if (!thorns.length) return false;
+  const most = best.length * (1 + PEARL_COST);
+  for (let set = 1; set < 1 << pearls.length; set++) {
+    const all = [...pins, ...pearls.filter((_, i) => set & (1 << i))];
+    const free = solve(all)!.length;
+    if (free >= most) continue;
+    const net = solve(all, thorns, most / free);
+    if (net && net.length < most) return true;
+  }
+  return false;
+}
+
+/** Last resort: the required pins alone, which can always be solved. With no thorns, no pearl can pay. */
 function plainest(spec: BoardSpec, n: number): Board {
   for (let i = 0; ; i++) {
     const pins = scatter(n, mulberry(mix(spec.seed, n, i, 7)));
