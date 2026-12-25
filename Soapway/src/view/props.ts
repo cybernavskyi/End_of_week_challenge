@@ -108,6 +108,8 @@ export class Props {
   private theme: Theme | null = null;
   private age = 0;
   private landed = 0;
+  /** turns the row of colours, so that boards differ; kept while pins are moved by hand */
+  private shift = 0;
   /** eased bob of lonely pins, by pin id */
   private readonly bob = new Float32Array(CAP);
   /** a short hop of a pin that was just joined, seconds left */
@@ -252,22 +254,26 @@ export class Props {
     this.paint();
   }
 
-  setBoard(board: Board | null): void {
+  /** falling: pins drop in; otherwise they stand where the board says from the next frame on. */
+  setBoard(board: Board, falling: boolean): void {
+    if (falling || !this.board) this.shift = board.spec.seed;
     this.board = board;
-    this.age = 0;
-    this.landed = 0;
-    this.bob.fill(0);
-    this.hop.fill(0);
+    this.age = falling ? 0 : 99;
+    this.landed = falling ? 0 : -1;
+    if (falling) {
+      this.bob.fill(0);
+      this.hop.fill(0);
+    }
     this.paint();
   }
 
   private paint(): void {
     if (!this.board || !this.theme) return;
-    const p = this.theme.pins, shift = this.board.spec.seed % p.length;
+    const p = this.theme.pins;
     let n = 0;
     for (const pin of this.board.pins) {
       if (pin.kind !== 'pin' || n >= CAP) continue;
-      this.pins.setColorAt(n, setHex(this.c, p[(n + shift) % p.length]!));
+      this.pins.setColorAt(n, setHex(this.c, p[(pin.id + this.shift) % p.length]!));
       n++;
     }
     if (this.pins.instanceColor) this.pins.instanceColor.needsUpdate = true;

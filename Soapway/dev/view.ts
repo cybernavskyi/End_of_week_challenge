@@ -1,5 +1,5 @@
 // Dev page for the picture alone, with a fixed net. Query: theme, drag=loose|ok|ring|bad, ghost, hover=pin|film, mark,
-// lonely, title, reduced, move, top/right/bottom/left insets. window.demo drives it from a script.
+// lonely, title, reduced, move, water=0|1|2, finger (the drag ends on a pin that will hold it), top/right/bottom/left insets. window.demo drives it from a script.
 import { type Board, type Burst, type NetSnapshot, type Pin, type ThemeId, type Vec2, type ViewFrame } from '../src/contracts';
 import { createView } from '../src/view/scene';
 
@@ -37,6 +37,7 @@ const empty: NetSnapshot = { nodes: pins.map((p) => ({ id: p.id, pin: p.id, x: p
 const view = createView(canvas);
 view.setInsets({ top: num('top'), right: num('right'), bottom: num('bottom'), left: num('left') });
 view.setTheme((q.get('theme') ?? 'lagoon') as ThemeId);
+view.setWater(num('water'));
 view.setReducedMotion(q.has('reduced'));
 view.setBoard(q.has('title') ? null : board);
 
@@ -50,6 +51,13 @@ const frame: ViewFrame = {
   mark: q.has('mark') ? { x: -0.7, y: 0.9 } : null,
   lonely: q.has('lonely') ? [1, 5, 6] : [],
 };
+
+if (q.has('finger')) {
+  // two films already hold at pin 2; a third is brought to it from pin 6
+  frame.net = { nodes, films: [...net.films, film(12, 1, 2)] };
+  frame.drag = { from: { x: 4.4, y: -1.6 }, to: { x: 4.1, y: 3.2 }, state: state ?? 'ok' };
+  frame.hover = { type: 'pin', pin: 2, x: 4.1, y: 3.2 };
+}
 
 const demo = {
   view, frame, board,

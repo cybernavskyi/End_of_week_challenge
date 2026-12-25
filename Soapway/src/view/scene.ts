@@ -3,16 +3,20 @@ import { Color, Group, type Mesh, PerspectiveCamera, Scene, Vector3, WebGLRender
 import {
   type Board, type Burst, type Film, type Insets, type NetNode, type NetSnapshot, type ThemeId, type Vec2, type ViewApi, type ViewFrame,
 } from '../contracts';
-import { BUBBLE, Bubbles, DROPLET, HALO, Marks, Particles, RING, SPOT, STAR, TIP } from './effects';
+import { BUBBLE, Bubbles, DROPLET, HALO, HOLD, Marks, Particles, RING, SPOT, STAR, TIP } from './effects';
 import { Films, Ghost } from './films';
-import { FILM_H, makeShared, PICK_H, setHex } from './glsl';
+import { FILM_H, makeShared, PICK_H, setHex, turn } from './glsl';
 import { Props } from './props';
 import { THEMES } from './themes';
 import { Tray, TRAY_OUT } from './tray';
 
-const TILT = 35 * Math.PI / 180;
+/** Camera off vertical: in a wide space, and in a tall one, where a steeper look fills more of it. */
+const TILT_WIDE = 35 * Math.PI / 180;
+const TILT_TALL = 21 * Math.PI / 180;
 const SLOTS = 64;
 const POPS = 10;
+/** radius of the target ring under a finger, CSS px */
+const FINGER = 38;
 
 /** Points that must stay in sight: the rim with its corners cut, its foot, and the tops of the farthest pins. */
 const BOUNDS: [number, number, number][] = [];
@@ -28,6 +32,11 @@ const WHITE = hex('#ffffff');
 const GOLD = hex('#ffd23f');
 const WARN = hex('#ff9f1c');
 const BAD = hex('#ff3b3b');
+// the light of the afternoon and of the evening
+const HONEY = hex('#ffe3a1');
+const ROSE = hex('#ffb59c');
+const DUSK = hex('#9d8be0');
+const GLOW = hex('#ffc48f');
 
 export function createView(canvas: HTMLCanvasElement): ViewApi {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -53,10 +62,13 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
   const insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let width = 1, height = 1, ratio = 1, ratioCap = 2;
   const targetZ = 0;
-  let distance = 30, unitsPerPixel = 0.03, halfW = 8, halfD = 8, middleZ = 0;
+  let tilt = TILT_WIDE, distance = 30, unitsPerPixel = 0.03, halfW = 8, halfD = 8, middleZ = 0;
   let reduced = false, disposed = false;
   let time = 0, board: Board | null = null;
   let trayIn = 0, trayV = 0;
+  // the light of the run: 0 morning, 1 afternoon, 2 evening, and the way between them
+  let waterFrom = 0, waterTo = 0, waterT = 1, waterNow = 0, drawn = false;
+  let theme = THEMES.lagoon;
   const accents: Color[] = [];
   const v = new Vector3();
 
@@ -75,7 +87,7 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
 
   // ---- camera
   function place(yaw: number, pitch: number): void {
-    const a = TILT + pitch, r = distance * Math.sin(a);
+    const a = tilt + pitch, r = distance * Math.sin(a);
     camera.position.set(r * Math.sin(yaw), distance * Math.cos(a), targetZ + r * Math.cos(yaw));
     camera.lookAt(0, 0, targetZ);
     camera.updateMatrixWorld();
@@ -101,7 +113,9 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
 
   function fit(): void {
     const w = Math.max(80, width - insets.left - insets.right), h = Math.max(80, height - insets.top - insets.bottom);
-    const margin = Math.min(w, h) * 0.025, half = height / 2;
+    const margin = Math.min(w, h) * 0.02, half = height / 2;
+    const wide = Math.min(1, Math.max(0, (w / h - 0.72) / 0.4));
+    tilt = TILT_TALL + (TILT_WIDE - TILT_TALL) * wide * wide * (3 - 2 * wide);
     camera.clearViewOffset();
     camera.aspect = width / height;
     let lo = 8, hi = 160;
@@ -338,6 +352,12 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
     time += dt;
     shared.uTime.value = reduced ? time * 0.25 : time;
 
+    drawn = true;
+    if (waterT < 1) {
+      waterT = Math.min(1, waterT + dt);
+      paintLight(waterFrom + (waterTo - waterFrom) * waterT * waterT * (3 - 2 * waterT));
+    }
+
     const want = board ? 1 : 0;
     if (reduced) trayIn = want;
     else {
@@ -384,7 +404,11 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
         if (frame.lonely.includes(p.id)) floorMarks.push(HALO, p.x, p.y, 0.72, WHITE, 1);
       }
     }
-    if (hover) {
+    if (hover && frame.drag) {
+      // the pulled film will hold here: a target wide enough to show round a fingertip
+      const c = frame.drag.state === 'bad' ? BAD : frame.drag.state === 'ring' ? WARN : WHITE;
+      topMarks.push(HOLD, hover.x, hover.y, Math.max(0.8, FINGER * unitsPerPixel) * (reduced ? 1 : 1 + 0.05 * Math.sin(time * 7)), c, 1);
+    } else if (hover) {
       const pulse = reduced ? 1 : 1 + 0.06 * Math.sin(time * 6);
       const r = hover.type === 'pin' ? 0.56 : 0.30;
       topMarks.push(RING, hover.x, hover.y, Math.max(r, (hover.type === 'pin' ? 17 : 10) * unitsPerPixel) * pulse, WHITE, 1);
@@ -407,12 +431,23 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
     renderer.render(scene, camera);
   }
 
+  /** Colours the light for a water between 0 and 2, all from the theme's own colours. */
+  function paintLight(water: number): void {
+    waterNow = water;
+    const noon = 1 - Math.abs(water - 1), eve = Math.max(0, water - 1);
+    const a = setHex(shared.uGroundA.value, theme.groundA), b = setHex(shared.uGroundB.value, theme.groundB);
+    a.lerp(HONEY, 0.72 * noon).lerp(ROSE, 0.80 * eve);
+    turn(b, DUSK, 0.52 * eve, 1 + 0.12 * noon - 0.28 * eve, 1 + 0.02 * noon - 0.03 * eve).lerp(HONEY, 0.16 * noon);
+    shared.uSun.value.copy(WHITE).lerp(HONEY, 0.55 * noon).lerp(GLOW, 0.6 * eve);
+    shared.uWater.value = water;
+    tray.light(noon, eve, DUSK);
+  }
+
   function setTheme(id: ThemeId): void {
-    const t = THEMES[id];
+    const t = theme = THEMES[id];
     setHex(shared.uInk.value, t.ink);
-    setHex(shared.uGroundA.value, t.groundA);
-    setHex(shared.uGroundB.value, t.groundB);
     tray.setTheme(t);
+    paintLight(waterNow);
     props.setTheme(t);
     accents.length = 0;
     for (const c of t.pins) accents.push(hex(c));
@@ -427,15 +462,22 @@ export function createView(canvas: HTMLCanvasElement): ViewApi {
       fit();
     },
     setTheme,
+    setWater(water: number): void {
+      const to = Math.max(0, Math.min(2, water));
+      if (to === waterTo) return;
+      waterFrom = drawn ? waterNow : to;
+      waterTo = to;
+      waterT = 0;
+    },
     setReducedMotion(on: boolean): void {
       reduced = on;
       props.still = on;
     },
-    setBoard(next: Board | null): void {
+    setBoard(next: Board | null, falling = true): void {
       board = next;
-      // film ids start again with each net
-      slotId.fill(-1);
-      if (next) props.setBoard(next);
+      // film ids start again with each net; pins moved by hand keep theirs, and the films their wobble
+      if (falling) slotId.fill(-1);
+      if (next) props.setBoard(next, falling);
     },
     render,
     burst,

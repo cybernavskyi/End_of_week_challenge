@@ -123,6 +123,8 @@ export interface SoapNetApi {
   draw(from: Anchor, to: Anchor): DrawResult;
   /** burst a film by hand */
   pop(film: number): boolean;
+  /** put a pin (index as given to the net) somewhere else, films and all; wakes the net */
+  movePin(pin: number, to: Vec2): void;
   /** advance the soap by dt seconds (sub-stepped inside); returns and clears the events since the last call */
   step(dt: number): NetEvent[];
   /** run to rest at once, for tests, bots and the reduced-motion setting */
@@ -286,8 +288,13 @@ export interface ViewApi {
   setInsets(insets: Insets): void;
   setTheme(theme: ThemeId): void;
   setReducedMotion(on: boolean): void;
-  /** null shows the scene without a tray board (title screen); a new board drops its pins in */
-  setBoard(board: Board | null): void;
+  /**
+   * null shows the scene without a tray board (title screen); a new board drops its pins in, unless
+   * drop is false: then pins and thorns are simply where the board says (for moving them by hand)
+   */
+  setBoard(board: Board | null, drop?: boolean): void;
+  /** 0, 1 or 2: the light of the water the run has reached (default 0) */
+  setWater(water: number): void;
   /** draw one frame; dt in seconds */
   render(frame: ViewFrame, dt: number): void;
   /** effects at board points: a line for pops (a to b), a point for the rest */

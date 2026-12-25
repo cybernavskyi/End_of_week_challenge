@@ -223,6 +223,15 @@ export class SoapNet implements SoapNetApi {
     return true;
   }
 
+  /** Puts a pin somewhere else with its films on it; the soap follows in the steps after. */
+  movePin(pin: number, to: Vec2): void {
+    const n = pin < this.pins.length ? this.nodes[pin] : undefined;
+    if (!n) return;
+    n.x = to.x;
+    n.y = to.y;
+    this.quiet = 0;
+  }
+
   clear(): void {
     this.films.length = 0;
     this.nodes.length = this.pins.length;

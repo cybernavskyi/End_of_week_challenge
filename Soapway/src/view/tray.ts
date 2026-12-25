@@ -1,6 +1,6 @@
 // Ground, tray and the sheet of soapy water with its ripples.
 import { BufferAttribute, BufferGeometry, Color, type Group, Mesh, PlaneGeometry, Vector4 } from 'three';
-import { material, setHex, type Shared } from './glsl';
+import { material, setHex, type Shared, turn } from './glsl';
 import { type Theme } from './themes';
 
 const MID = 5.76;
@@ -60,6 +60,7 @@ export class Tray {
   /** x, z, age, strength */
   private readonly ripples = { value: Array.from({ length: RIPPLES }, () => new Vector4(0, 0, 99, 0)) };
   private nextRipple = 0;
+  private theme: Theme | null = null;
 
   constructor(root: Group, board: Group, shared: Shared) {
     const flat = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -76,13 +77,17 @@ export class Tray {
         void main() {
           vec2 s01 = gl_FragCoord.xy / (uView * uDpr);
           vec3 c = mix(uGroundB, uGroundA, smoothstep(-0.1, 1.0, s01.y + 0.18 * (0.5 - s01.x)));
+          // evening: the sky glows from behind the tray
+          float eve = clamp(uWater - 1.0, 0.0, 1.0), noon = 1.0 - abs(uWater - 1.0);
+          vec2 g = (s01 - vec2(0.5, 1.08)) * vec2(1.0, 1.25);
+          c = mix(c, mix(uSun, vec3(1.0, 0.95, 0.80), 0.45), (0.75 * eve + 0.35 * noon) * exp(-dot(g, g) * 3.2));
           // large pale dots, like a tablecloth
           vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * vP / 2.6;
           float dot0 = length(fract(q) - 0.5);
           float w = fwidth(q.x) * 1.2;
-          c = mix(c, vec3(1.0), 0.26 * (1.0 - smoothstep(0.2 - w, 0.2 + w, dot0)));
+          c = mix(c, uSun, 0.26 * (1.0 - smoothstep(0.2 - w, 0.2 + w, dot0)));
           // the tray's shadow, wide and soft
-          float s = roundBox(vP - vec2(0.55, 0.75), 6.0 * uTray, 1.5);
+          float s = roundBox(vP - vec2(0.55, 0.75) * (1.0 + 0.3 * uWater), 6.0 * uTray, 1.5);
           float near = roundBox(vP - vec2(0.15, 0.2), 6.0 * uTray, 1.5);
           float sh = 0.30 * (1.0 - smoothstep(-0.9, 1.7, s)) + 0.25 * (1.0 - smoothstep(-0.3, 0.45, near));
           c = mix(c, uInk, sh * smoothstep(0.05, 0.6, uTray));
@@ -147,10 +152,14 @@ export class Tray {
           float b = sin(q.y * 2.1 - t * 0.9 + 1.7 * sin(q.x * 1.5 + t * 0.6));
           float e = sin((q.x + q.y) * 1.4 + t * 0.8 + 1.4 * sin((q.x - q.y) * 1.2 - t));
           float web = 1.0 - min(min(abs(a + b), abs(b + e)), abs(a + e));
-          c = mix(c, vec3(1.0), 0.07 * smoothstep(0.35, 1.0, web) + (0.09 + 0.05 * e) * smoothstep(0.74, 1.0, web));
+          c = mix(c, uSun, 0.07 * smoothstep(0.35, 1.0, web) + (0.09 + 0.05 * e) * smoothstep(0.74, 1.0, web));
           // a faint oil-like sheen, stronger at a flat angle
           vec3 N = normalize(vec3(bend.x * 0.5 + 0.03 * a, 1.0, bend.y * 0.5 + 0.03 * b)), V = normalize(vV);
           c = mix(c, soap(330.0 + 90.0 * flow(q * 0.35, uTime * 0.4), dot(N, V)), 0.05);
+          // low sun: a warm path of light lies on the far water and breaks up in the ripples
+          float low = clamp(uWater, 0.0, 2.0) * 0.5;
+          float path = exp(-pow((vP.x + 1.2) / 2.6, 2.0)) * smoothstep(3.5, -5.5, vP.y + 0.35 * a);
+          c = mix(c, uSun, low * low * path * (0.34 + 0.32 * smoothstep(0.2, 1.0, b * a + 0.4)));
           c += 0.35 * max(ring, 0.0) - 0.12 * max(-ring, 0.0);
           // the rim's shadow falls from the lit corner; opposite it, light gathers
           float wall = -roundBox(vP - vec2(0.42, 0.34), 5.4, 1.0);
@@ -167,8 +176,15 @@ export class Tray {
 
   setTheme(t: Theme): void {
     setHex(this.tray.value, t.tray);
-    setHex(this.waterA.value, t.waterA);
-    setHex(this.waterB.value, t.waterB);
+    this.theme = t;
+  }
+
+  /** Water richer in the afternoon, deep in the evening; `noon` and `eve` run from 0 to 1. */
+  light(noon: number, eve: number, dusk: Color): void {
+    if (!this.theme) return;
+    const a = setHex(this.waterA.value, this.theme.waterA), b = setHex(this.waterB.value, this.theme.waterB);
+    turn(a, dusk, 0.05 * noon + 0.24 * eve, 1 + 0.12 * noon + 0.05 * eve, 1 - 0.06 * noon - 0.12 * eve);
+    turn(b, dusk, 0.08 * noon + 0.38 * eve, 1 + 0.12 * noon + 0.10 * eve, 1 - 0.07 * noon - 0.20 * eve);
   }
 
   ripple(x: number, y: number, strength: number): void {

@@ -218,7 +218,7 @@ export class Bubbles {
 }
 
 const MARKS = 24;
-export const RING = 0, TIP = 1, SPOT = 2, HALO = 3;
+export const RING = 0, TIP = 1, SPOT = 2, HALO = 3, HOLD = 4;
 
 /** Rings and glows that point things out: `floor` ones lie in the tray, the others face the eye at film height. */
 export class Marks {
@@ -274,6 +274,14 @@ export class Marks {
             c = vec4(vTint.rgb, 1.0) * max(glow, ring);
             c = mix(c, vec4(uInk, 1.0), 0.7 * lineA);
             c = mix(c, vec4(mix(vTint.rgb, vec3(1.0), 0.9 - 1.6 * r), 1.0), star);
+          } else if (vKind > 3.5) {       // target of the pulled film: a wide ring with four ticks turning round it
+            float px = vR * uPpu, d = abs(r - 0.86) * px;
+            float turn = atan(vQ.y, vQ.x) + uTime * 0.9;
+            float gap = smoothstep(0.10, 0.16, abs(fract(turn / 1.5708) - 0.5));
+            float core = (1.0 - smoothstep(2.0, 2.7, d)) * gap, all = (1.0 - smoothstep(3.6, 4.3, d)) * smoothstep(0.05, 0.10, abs(fract(turn / 1.5708) - 0.5));
+            c = vec4(mix(uInk, vTint.rgb, core), 1.0) * all * mix(0.6, 1.0, core);
+            float fill = (1.0 - smoothstep(0.82, 0.86, r)) * (0.12 + 0.26 * smoothstep(0.35, 0.86, r));
+            c += vec4(vTint.rgb, 1.0) * fill * (1.0 - c.a);
           } else {                        // still halo round a pin that has no soap yet
             float d = 1.0 - smoothstep(0.05, 0.12, abs(r - 0.78));
             c = vec4(vTint.rgb, 1.0) * d * 0.9;

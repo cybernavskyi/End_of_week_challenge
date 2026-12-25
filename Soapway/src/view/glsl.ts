@@ -13,6 +13,10 @@ export function makeShared() {
     uInk: { value: new Color() },
     uGroundA: { value: new Color() },
     uGroundB: { value: new Color() },
+    /** colour of the sunlight */
+    uSun: { value: new Color(1, 1, 1) },
+    /** the water of the run: 0 morning, 1 afternoon, 2 evening */
+    uWater: { value: 0 },
     /** size of the tray as it comes in, 0 to about 1 */
     uTray: { value: 0 },
   };
@@ -25,6 +29,20 @@ export function setHex(out: Color, hex: string): Color {
   return out.setRGB((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
 }
 
+const from = { h: 0, s: 0, l: 0 };
+const goal = { h: 0, s: 0, l: 0 };
+/**
+ * Moves a colour towards the hue of another the short way round the wheel, then scales its saturation and lightness.
+ * Mixing plain colours would pass through grey: a green evening turns teal this way, not ash.
+ */
+export function turn(c: Color, to: Color, amount: number, sat: number, light: number): Color {
+  c.getHSL(from);
+  to.getHSL(goal);
+  let d = goal.h - from.h;
+  d -= Math.round(d);
+  return c.setHSL((from.h + d * amount + 1) % 1, Math.min(1, from.s * sat), Math.min(1, from.l * light));
+}
+
 /** Height of a film and of the pins that hold it. */
 export const FILM_H = 1;
 /** Height of the plane that pointer rays meet. */
@@ -34,9 +52,9 @@ const HEAD = /* glsl */ `
 precision highp float;
 #define PI 3.14159265
 #define FILM_H ${FILM_H.toFixed(3)}
-uniform float uTime, uPpu, uDpr, uTray;
+uniform float uTime, uPpu, uDpr, uTray, uWater;
 uniform vec2 uView;
-uniform vec3 uInk, uGroundA, uGroundB;
+uniform vec3 uInk, uGroundA, uGroundB, uSun;
 const vec3 SUN = vec3(-0.4537, 0.8250, -0.3369);
 `;
 
@@ -57,13 +75,13 @@ vec3 studio(vec3 r) {
 // Moulded plastic or boiled sugar: soft wrap light, a bright window and a fresnel rim.
 vec3 gloss(vec3 base, vec3 N, vec3 V, float shine) {
   float d = dot(N, SUN) * 0.5 + 0.5;
-  vec3 c = base * mix(vec3(0.62) + 0.12 * uGroundB, vec3(1.06), d * d);
+  vec3 c = base * mix(vec3(0.62) + 0.12 * uGroundB, 1.06 * mix(vec3(1.0), uSun, 0.6), d * d);
   c += base * base * 0.16 * (1.0 - d);
   vec3 r = reflect(-V, N);
   float f = pow(1.0 - max(dot(N, V), 0.0), 4.0);
   c = mix(c, studio(r), 0.05 + 0.4 * f * shine);
   float s = dot(r, SUN);
-  c += shine * (0.8 * smoothstep(0.93, 0.965, s) + 0.16 * smoothstep(0.55, 1.0, s));
+  c += shine * uSun * (0.8 * smoothstep(0.93, 0.965, s) + 0.16 * smoothstep(0.55, 1.0, s));
   return c;
 }
 float roundBox(vec2 p, float h, float r) {
