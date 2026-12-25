@@ -1,6 +1,6 @@
 {
   "name": "soapway",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Soapway: a roguelite about soap films that pull themselves into the shortest network they can find.",
   "license": "MIT",

@@ -17,6 +17,8 @@ broken or old saves parse to something playable.
 - Bots at depth 0, empty workshop, final numbers, seed 5, 200 runs each: greedy wins 5.5% (+/- 3.2), 75% of its losses on boards 5 to 9,
   a lost run earns 12 pearls (median; 8 to 20 between the 10% and 90% marks). Careful wins 80.0% (+/- 5.5): above the target of 45 to 75%.
   The same numbers on seed 4, 300 runs: 6.0% and 77.7%. Kept so because boards 1 to 4 were to feel generous.
+- 1.0.1, boards that can be drawn with moving soap, seed 5, 160 runs: greedy 10.6% (+/- 4.8; old boards 5.6%), careful 83.8% (+/- 5.7; old
+  81.9%). The bots now start as players who are past the lessons; as newcomers they get three easy boards and win more.
 - The careful bot's result depends on how well it judges a gain by eye (`eye`, error as a share of the length; default 0.04 is a guess about
   people). On earlier, slightly different numbers: 0.02 won 92%, 0.03 83%, 0.04 70%, 0.05 64%. A version that tried again and again won 37%.
 - Depths and workshop levels were only measured on earlier numbers; with `some` upgrades the careful bot won 120 of 120 at depth 0,

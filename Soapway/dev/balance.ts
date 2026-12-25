@@ -249,7 +249,7 @@ function playRun(meta: Meta, seed: number, depth: number, kind: Kind): RunNote {
 }
 
 function metaFor(upgrades: string): Meta {
-  const meta: Meta = { ...newMeta(), runs: 1 };
+  const meta: Meta = { ...newMeta(), runs: 1, bestStep: R.BOARDS_PER_RUN };
   if (upgrades === 'some') return { ...meta, upgrades: { tank: 1, pops: 1, head: 1, door: 0, purse: 1 } };
   if (upgrades === 'all') return { ...meta, upgrades: { tank: 3, pops: 2, head: 1, door: 1, purse: 2 }, charms: [...T.CHARMS] };
   return meta;

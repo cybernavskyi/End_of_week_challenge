@@ -148,7 +148,8 @@ current board), `soapway.settings`. A run's seed is shown, and `#seed=<n>` in th
 
 - The solver matches published answers (square 1 + sqrt 3, regular pentagon and hexagon, 3-4-5 Fermat point) and a
   brute-force check over all topologies for small boards.
-- `SoapNet` at rest is never shorter than the solver's answer, and redrawing the solver's net reaches it.
+- `SoapNet` at rest is never shorter than the solver's answer, and redrawing the solver's net, with the
+  soap at rest after every film, reaches it. Boards where it does not are not dealt: thorns can make a net that rests well impossible to draw.
 - Bots: a greedy player seldom finishes a run; one who tries a few exchanges usually does.
 - A visitor on a phone in portrait and on a desktop can finish the lessons without reading more than one line each.
 - The production build works from a subfolder, asks for nothing outside it, and says so plainly when WebGL2 is missing.

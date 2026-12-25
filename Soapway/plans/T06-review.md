@@ -20,6 +20,9 @@ Visitor, 14:06, first version:
 | 14 | Small panels on large screens | accepted |
 | 15 | Focus after dialogs, Tab on the title | accepted in part: the Back button is left alone |
 
+Player, after the release: the gold net of a thorn board cannot be drawn without films bursting. Accepted, fixed in 1.0.1:
+`replay` rests the soap after every film. The old unit test missed it because it used the same instant drawing.
+
 Code reviewer, 14:17: approved, no blocker.
 
 | # | Finding | Verdict |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Board, BoardSpec, Vec2 } from '../../src/contracts';
 import { greedyLength, makeBoard, replay } from '../../src/core/board';
+import type { SoapNet } from '../../src/core/net';
 import { hitsThorn, segDist } from '../../src/core/geom';
 import { solve } from '../../src/core/steiner';
 
@@ -70,6 +71,14 @@ describe('makeBoard', () => {
       // and nothing on offer rests below it
       expect(net!.length).toBeGreaterThan(b.best.length * (1 - 2e-6));
     }
+  });
+
+  it('can be played to the best net while the soap moves, frame by frame, past the thorns', () => {
+    // As on the screen: a film, then up to five seconds of soap sliding wherever it wants, thorns included.
+    const live = (net: SoapNet): void => {
+      for (let i = 0; i < 300 && !net.settled; i++) net.step(1 / 60);
+    };
+    for (const b of BOARDS.filter((x) => x.thorns.length)) expect(replay(b.pins, b.thorns, b.best, live), JSON.stringify(b.spec)).not.toBeNull();
   });
 
   it('gives the same board for the same spec, and another for another seed', () => {

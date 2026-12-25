@@ -43,5 +43,7 @@ keeps its file up to date.
 - Observed: with thorns, an optional pearl can open a shorter way round, so `makeBoard` checks every set of pearls.
 - Observed: Python on Windows writes CRLF by default; open files with `newline='\n'`, or later scripted edits miss.
 - Observed: `solve` with nine pins and thorns takes up to a quarter of a second, a whole board up to 1.5 s: always in the worker.
+- Observed: a net can be drawn on soap that stands still and yet not by a player, whose films slide into thorns between two
+  drags. Check that a board can be played with the soap at rest after every film, never all films at once.
 - Observed: `closesRing` ignores thorns, `doomed` does not, so they can disagree when a thorn blocks the drag.
 - Assumed: phones are several times slower than the desktop these times come from. No real phone was measured.

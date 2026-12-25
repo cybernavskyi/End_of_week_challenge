@@ -52,7 +52,8 @@ two million full ones. Finding the best is NP-hard in general.
   time and dropping every branch already longer than the best net known. With thorns it accepts only nets that clear them and in which soap can rest.
   So "perfect" means that no shorter net exists, to within 0.3%, the tolerance of the grade.
 - **The boards** (`src/core/board.ts`) are made from a seed, and kept only if the obvious net, each time joining the
-  nearest pin, is clearly longer than the best, and if the best can be reached by drawing.
+  nearest pin, is clearly longer than the best, and if the best can be drawn film by
+  film, with the soap sliding to rest after each one and no thorn bursting it.
 - **The picture** (`src/view/`) is three.js with shaders of its own: the films' colours come from a thin-film interference
   model over a thickness that drains downwards. There are no textures, models or sound files; the sounds are synthesized.
 
@@ -60,7 +61,7 @@ two million full ones. Finding the best is NP-hard in general.
 
 All of this ran on one Windows 11 desktop with an RTX 4070, in Chromium, against the production build served from a subfolder.
 
-- **156 unit tests**: the soap's rules, the solver against known lengths and against every arrangement of small boards,
+- **157 unit tests**: the soap's rules, the solver against known lengths and against every arrangement of small boards,
   the board maker, the run, the workshop, saved games, the run of the day, tray links.
 - **A smoke test** that plays with a real mouse and with touch at 390 x 844: first board by hand, a whole run won, a
   reload in the middle, a purchase, the Bath, the proof page, Russian and Ukrainian, and a plain message without WebGL.
@@ -73,11 +74,15 @@ All of this ran on one Windows 11 desktop with an RTX 4070, in Chromium, against
   accepted in part, one rejected with its reason ([plans/T06-review.md](plans/T06-review.md)). The worst was real: with a
   thorn in the way, a net through an optional pearl could be shorter than the one the game called the shortest. Such boards are no longer dealt.
 
+**Fixed in 1.0.1**, after a player's report on the day of release: on some boards with thorns the gold net could be drawn only if
+the soap stood still between two drags, because the check drew all films at once. On 64 of 232 such boards, drawing with moving soap
+did not find a way. The check now lets the soap rest after every film; on 200 new boards with thorns the net could be drawn each time.
+
 ## Limits
 
 - No real phone was used: phone play was tested in Chromium's emulation with touch input, and speed on a phone's own GPU is unknown.
 - Sound was measured, not listened to. The Russian and Ukrainian texts were written and reviewed by the model, not by a native speaker.
-- The balance was set with bots. A careful bot wins about four runs in five at depth 0; people will differ. With most of
+- The balance was set with bots. A careful bot wins about four runs in five at depth 0, one that joins the nearest and never looks again about one in ten; people will differ. With most of
   the workshop bought, even the deepest runs are probably too easy.
 - A film that drifts over a pin it is not tied to passes it by; real soap would catch on it. (A film *pulled* over a pin does catch.)
 

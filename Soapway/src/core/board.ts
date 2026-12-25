@@ -202,23 +202,23 @@ export function greedyLength(pins: readonly Pin[], thorns: readonly Thorn[]): nu
 }
 
 /**
- * Plays a known net: draws it pin by pin on fresh soap, using only what a player can do, and lets it rest.
- * Returns the soap, or null if no order of drawing tried ends in that net.
+ * Plays a known net: draws it pin by pin on fresh soap, using only what a player can do. The soap comes to rest after
+ * every film: drawn all at once, films would stand still where a player's slide into a thorn and burst.
+ * Returns the soap, or null if no order of drawing tried ends in that net. `wait` is how the soap comes to rest.
  */
-export function replay(pins: readonly Pin[], thorns: readonly Thorn[], goal: Solution): SoapNet | null {
+export function replay(
+  pins: readonly Pin[], thorns: readonly Thorn[], goal: Solution, wait: (net: SoapNet) => void = (net) => void net.settle(),
+): SoapNet | null {
   const n = goal.nodes.length - goal.junctions;
-  for (const rest of [false, true]) {
-    for (let start = 0; start < n; start++) {
-      const net = new SoapNet(pins, thorns);
-      if (!redraw(net, goal, n, start, thorns, rest)) continue;
-      net.settle();
-      if (net.connected && Math.abs(net.length / goal.length - 1) <= REPLAY_SLACK) return net;
-    }
+  for (let start = 0; start < n; start++) {
+    const net = new SoapNet(pins, thorns);
+    if (!redraw(net, goal, n, start, thorns, wait)) continue;
+    if (net.connected && Math.abs(net.length / goal.length - 1) <= REPLAY_SLACK) return net;
   }
   return null;
 }
 
-function redraw(net: SoapNet, goal: Solution, n: number, start: number, thorns: readonly Thorn[], rest: boolean): boolean {
+function redraw(net: SoapNet, goal: Solution, n: number, start: number, thorns: readonly Thorn[], wait: (net: SoapNet) => void): boolean {
   const near: number[][] = goal.nodes.map(() => []);
   for (const [a, b] of goal.edges) {
     near[a]!.push(b);
@@ -262,7 +262,7 @@ function redraw(net: SoapNet, goal: Solution, n: number, start: number, thorns: 
     });
     if (!drawn) return false;
     drawn.forEach((q) => inside.add(q));
-    if (rest) net.settle();
+    wait(net);
   }
   return true;
 }

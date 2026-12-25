@@ -623,3 +623,4 @@
 | EOWC-CHG-20261225-012 | Soapway: a page that checks the solver and the soap in the visitor's browser |
 | EOWC-CHG-20261225-013 | Soapway: smoke test, picture maker and a server that behaves like the published site |
 | EOWC-REL-20261225-014 | Release soapway-v1.0.0: README with build cost, pictures, clip, manifest entry |
+| EOWC-FIX-20261225-015 | Soapway 1.0.1: deal only thorn boards whose best net can be drawn while the soap moves |
