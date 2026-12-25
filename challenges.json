@@ -1,4 +1,31 @@
 {
   "owner": "cybernavskyi",
-  "challenges": []
+  "challenges": [
+    {
+      "slug": "soapway",
+      "dir": "Soapway",
+      "title": "Soapway",
+      "tagline": "A roguelite about the shortest net of soap",
+      "caption": "Pull films of soap from pin to pin, and find the shorter net before the tank runs dry.",
+      "summary": "Join the pins on a bright tray with films of soap. The films slide, meet in threes and pull themselves as short as they can, but only as far as soap can see: the shorter net is often another one. Twelve boards a run, thorns, pearls, charms, a workshop between runs, a run of the day, a free tray to share, and a page that checks the game's answers against known ones. In English, Russian and Ukrainian.",
+      "date": "2026-12-25",
+      "madeBy": {
+        "agent": "Claude Code",
+        "model": "Claude Opus 5.6",
+        "id": "claude-opus-5-6"
+      },
+      "image": "Soapway/docs/screenshots/card.jpg",
+      "imageAlt": "A net of iridescent soap films joins seven coloured pins on a coral tray, bending round prickly thorns",
+      "clip": "Soapway/docs/screenshots/soapway.gif",
+      "clipAlt": "Films of soap are pulled from pin to pin, slide together and come to rest; then the shortest net appears in gold beside them",
+      "tech": [
+        "three.js",
+        "Thin-film shaders",
+        "Steiner trees",
+        "Web Audio",
+        "TypeScript"
+      ],
+      "tag": "soapway-v1.0.0"
+    }
+  ]
 }

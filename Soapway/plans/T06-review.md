@@ -18,7 +18,7 @@ Visitor, 14:06, first version:
 | 11 | A tap spends soap with no warning | accepted in part: price on hover; no second tap on touch, it would slow every burst |
 | 12, 13 | Russian and Ukrainian wording | accepted |
 | 14 | Small panels on large screens | accepted |
-| 15 | Focus after dialogs, Tab on the title | accepted; the Back button is left alone |
+| 15 | Focus after dialogs, Tab on the title | accepted in part: the Back button is left alone |
 
 Code reviewer, 14:17: approved, no blocker.
 

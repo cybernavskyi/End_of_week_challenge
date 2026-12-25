@@ -1,6 +1,6 @@
 // PURPOSE: Take the README pictures, the card and the clip from the production build.
 // USAGE:   npm run build && node scripts/shots.mjs [--dir dist] [--only clip|card|stills]     (needs ffmpeg for the clip)
-// OUTPUT:  docs/screenshots/{card.jpg, play.jpg, thorns.jpg, doors.jpg, phone.jpg, soapway.gif}
+// OUTPUT:  docs/screenshots/{card.jpg, play.jpg, result.jpg, doors.jpg, phone.jpg, soapway.gif}
 // VERSION HISTORY:
 //   1.0  2026-12-25  Initial release.
 import { execFileSync } from 'node:child_process';
@@ -100,6 +100,7 @@ if (only === 'all' || only === 'stills') {
   for (const [a, b] of (await plan(play)).slice(0, 4)) await drag(play, a, b, 8, 120);
   await jpg(play, 'play.jpg');
   const doors = await open({ width: 1280, height: 800 }, { theme: 'meadow', seed: 21 });
+  await solveOn(doors, 6, 'plain');
   await doors.evaluate(() => window.__soapway.solveNow());
   await settle(doors);
   await doors.waitForTimeout(500);
@@ -120,13 +121,13 @@ if (only === 'all' || only === 'clip') {
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
   const page = await open({ width: 960, height: 540 }, { theme: 'lagoon', seed: Number(arg('seed', 7)) });
-  await solveOn(page, Number(arg('step', 4)), 'thorns');
+  await solveOn(page, Number(arg('step', 5)), 'plain');
   const pairs = await plan(page);
   const cdp = await page.context().newCDPSession(page);
   const frames = [];
   cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
     frames.push({ data, t: metadata.timestamp });
-    void cdp.send('Page.screencastFrameAck', { sessionId });
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}); // the last frame can arrive after the page closed
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 960, maxHeight: 540 });
   for (const [a, b] of pairs) await drag(page, a, b, 9, 260);
@@ -144,7 +145,7 @@ if (only === 'all' || only === 'clip') {
   writeFileSync(join(tmp, 'list.txt'), list.join('\n'));
   const width = Number(arg('width', 720));
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', 'list.txt', '-vf',
-    `fps=${arg('fps', 14)},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${arg('colors', 128)}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+    `fps=${arg('fps', 13)},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${arg('colors', 96)}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
     join(out, 'soapway.gif')], { cwd: tmp });
   console.log(`clip: ${frames.length} frames, ${(frames.at(-1).t - frames[0].t).toFixed(1)} s`);
 }

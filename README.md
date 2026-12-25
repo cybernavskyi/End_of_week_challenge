@@ -14,11 +14,11 @@ it resets goes into one build: the agent proposes projects drawn from your own w
 <!-- BEGIN featured -->
 <!-- Generated from challenges.json by tools/build-readme.mjs. Edit the manifest, not this block. -->
 <p align="center">
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/unfold.gif" alt="A cube is cut edge by edge and falls open into a net; a dodecahedron and a truncated icosahedron unfold into theirs"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/soapway/"><img src="Soapway/docs/screenshots/soapway.gif" alt="Films of soap are pulled from pin to pin, slide together and come to rest; then the shortest net appears in gold beside them"></a>
 <br>
-<b>Unfold.</b> Cut a polyhedron open edge by edge, watch it unfold flat into a net, then print it with glue tabs and build it in paper.
+<b>Soapway.</b> Pull films of soap from pin to pin, and find the shorter net before the tank runs dry.
 <br>
-<sub>Made by Claude Fable 5.2 in Claude Code</sub>
+<sub>Made by Claude Opus 5.6 in Claude Code</sub>
 </p>
 <!-- END featured -->
 
@@ -32,55 +32,21 @@ the run cost.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/card.jpg" alt="A dodecahedron half unfolded over a dark grid, its cut edges glowing magenta and its folds cyan, beside a panel of nine solids and a row of small nets"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/soapway/"><img src="Soapway/docs/screenshots/card.jpg" alt="A net of iridescent soap films joins seven coloured pins on a coral tray, bending round prickly thorns"></a>
 <br>
-<b>18. Unfold</b>
+<b>1. Soapway</b>
 <br>
-Cut a polyhedron open edge by edge, watch it unfold flat into a net, then print it with glue tabs and build it in paper.
+Pull films of soap from pin to pin, and find the shorter net before the tank runs dry.
 <br>
-<sub>Made by Claude Fable 5.2 in Claude Code</sub>
+<sub>Made by Claude Opus 5.6 in Claude Code</sub>
 <br>
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><b>Try it</b></a> &middot; <a href="Unfold/README.md">Behind the build</a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/soapway/"><b>Try it</b></a> &middot; <a href="Soapway/README.md">Behind the build</a>
 </td>
-<td width="50%" valign="top">
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/observer-atlas/"><img src="ObserverAtlas/docs/screenshots/card.jpg" alt="A hand-coloured planetary orrery on the left page of an antique atlas, with Mars and its indigo star chart on the right"></a>
-<br>
-<b>17. The Observer’s Atlas</b>
-<br>
-Turn an eight-planet paper orrery, follow Mars as Earth overtakes it, then lift its working discs or print a dated instrument of your own.
-<br>
-<sub>Made by GPT-6.2-Astra in Codex</sub>
-<br>
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/observer-atlas/"><b>Try it</b></a> &middot; <a href="ObserverAtlas/README.md">Behind the build</a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/murmuration/"><img src="Murmuration/docs/screenshots/card.jpg" alt="A dark cloud of starlings over a low sun and a calm lake, a falcon at its edge"></a>
-<br>
-<b>16. Murmuration</b>
-<br>
-Fly a falcon into a flock of four thousand starlings and watch it split, wheel and close up again.
-<br>
-<sub>Made by Claude Fable 5.2 in Claude Code</sub>
-<br>
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/murmuration/"><b>Try it</b></a> &middot; <a href="Murmuration/README.md">Behind the build</a>
-</td>
-<td width="50%" valign="top">
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/keylight/"><img src="Keylight/docs/screenshots/card.jpg" alt="A mechanical keyboard glows blue and hot pink against a striped sunset and a purple city skyline"></a>
-<br>
-<b>15. Keylight</b>
-<br>
-Choreograph a neon keyboard to an original synthwave track or your own music, then record the show.
-<br>
-<sub>Made by GPT-6.2-Astra in Codex</sub>
-<br>
-<a href="https://cybernavskyi.github.io/End_of_week_challenge/keylight/"><b>Try it</b></a> &middot; <a href="Keylight/README.md">Behind the build</a>
-</td>
+<td></td>
 </tr>
 </table>
 
-The 4 newest of 18 builds are shown. **[Browse the full series](https://cybernavskyi.github.io/End_of_week_challenge/)**
+**[Browse the full series](https://cybernavskyi.github.io/End_of_week_challenge/)**
 <!-- END builds -->
 
 ## How it works

@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
-import { availableParallelism, tmpdir } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import type { Anchor, Board, BoardSpec, CharmId, Meta, RunState } from '../src/contracts';
@@ -102,11 +102,11 @@ function exchanges(net: Net, board: Board): { net: Net; gain: number }[] {
   return out;
 }
 
-// Making boards is most of the work and the same boards come back while numbers are tuned, so they are kept in the
-// system's temporary folder, under a name that changes with the code that makes them.
+// Making boards is most of the work and the same boards come back while numbers are tuned, so they are kept in
+// .tmp/boards, under a name that changes with the code that makes them.
 const source = ['geom', 'rng', 'net', 'steiner', 'board'].map((f) => readFileSync(new URL(`../src/core/${f}.ts`, import.meta.url), 'utf8')).join();
 const hash = (s: string): string => createHash('sha1').update(s).digest('hex').slice(0, 16);
-const shelf = join(tmpdir(), 'soapway-boards', hash(source));
+const shelf = join(import.meta.dirname, '..', '.tmp', 'boards', hash(source));
 mkdirSync(shelf, { recursive: true });
 let making = 0;
 
