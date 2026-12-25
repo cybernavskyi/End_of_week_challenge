@@ -609,3 +609,4 @@
 | EOWC-FIX-20261218-014 | Unfold: edges that cannot be cut are violet, not dimmed cyan; pictures and clip retaken. |
 | EOWC-FIX-20261218-015 | Unfold: a new ready-made net waits until the old one is drawn shut; Home and End on the solid chips. |
 | EOWC-REL-20261218-016 | Release Unfold: cut a solid open, watch it unfold, print its net. |
+| EOWC-CHG-20261225-001 | Fork setup: owner name and README links point to this fork |

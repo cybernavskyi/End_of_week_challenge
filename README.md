@@ -8,13 +8,13 @@ it resets goes into one build: the agent proposes projects drawn from your own w
 
 <!-- BEGIN links -->
 <!-- Generated from challenges.json by tools/build-readme.mjs. Edit the manifest, not this block. -->
-**[See the builds](https://highsierralabs.github.io/End_of_week_challenge/) · [Run your own](#run-your-own) · Read the skill: [Claude Code](.claude/skills/end-of-week-challenge/SKILL.md) · [Codex](.agents/skills/end-of-week-challenge/SKILL.md)**
+**[See the builds](https://cybernavskyi.github.io/End_of_week_challenge/) · [Run your own](#run-your-own) · Read the skill: [Claude Code](.claude/skills/end-of-week-challenge/SKILL.md) · [Codex](.agents/skills/end-of-week-challenge/SKILL.md)**
 <!-- END links -->
 
 <!-- BEGIN featured -->
 <!-- Generated from challenges.json by tools/build-readme.mjs. Edit the manifest, not this block. -->
 <p align="center">
-<a href="https://highsierralabs.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/unfold.gif" alt="A cube is cut edge by edge and falls open into a net; a dodecahedron and a truncated icosahedron unfold into theirs"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/unfold.gif" alt="A cube is cut edge by edge and falls open into a net; a dodecahedron and a truncated icosahedron unfold into theirs"></a>
 <br>
 <b>Unfold.</b> Cut a polyhedron open edge by edge, watch it unfold flat into a net, then print it with glue tabs and build it in paper.
 <br>
@@ -32,7 +32,7 @@ Lightbox on, what the run cost.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://highsierralabs.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/card.jpg" alt="A dodecahedron half unfolded over a dark grid, its cut edges glowing magenta and its folds cyan, beside a panel of nine solids and a row of small nets"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><img src="Unfold/docs/screenshots/card.jpg" alt="A dodecahedron half unfolded over a dark grid, its cut edges glowing magenta and its folds cyan, beside a panel of nine solids and a row of small nets"></a>
 <br>
 <b>18. Unfold</b>
 <br>
@@ -40,10 +40,10 @@ Cut a polyhedron open edge by edge, watch it unfold flat into a net, then print 
 <br>
 <sub>Made by Claude Fable 5.2 in Claude Code</sub>
 <br>
-<a href="https://highsierralabs.github.io/End_of_week_challenge/unfold/"><b>Try it</b></a> &middot; <a href="Unfold/README.md">Behind the build</a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/unfold/"><b>Try it</b></a> &middot; <a href="Unfold/README.md">Behind the build</a>
 </td>
 <td width="50%" valign="top">
-<a href="https://highsierralabs.github.io/End_of_week_challenge/observer-atlas/"><img src="ObserverAtlas/docs/screenshots/card.jpg" alt="A hand-coloured planetary orrery on the left page of an antique atlas, with Mars and its indigo star chart on the right"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/observer-atlas/"><img src="ObserverAtlas/docs/screenshots/card.jpg" alt="A hand-coloured planetary orrery on the left page of an antique atlas, with Mars and its indigo star chart on the right"></a>
 <br>
 <b>17. The Observer’s Atlas</b>
 <br>
@@ -51,12 +51,12 @@ Turn an eight-planet paper orrery, follow Mars as Earth overtakes it, then lift 
 <br>
 <sub>Made by GPT-6.2-Astra in Codex</sub>
 <br>
-<a href="https://highsierralabs.github.io/End_of_week_challenge/observer-atlas/"><b>Try it</b></a> &middot; <a href="ObserverAtlas/README.md">Behind the build</a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/observer-atlas/"><b>Try it</b></a> &middot; <a href="ObserverAtlas/README.md">Behind the build</a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://highsierralabs.github.io/End_of_week_challenge/murmuration/"><img src="Murmuration/docs/screenshots/card.jpg" alt="A dark cloud of starlings over a low sun and a calm lake, a falcon at its edge"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/murmuration/"><img src="Murmuration/docs/screenshots/card.jpg" alt="A dark cloud of starlings over a low sun and a calm lake, a falcon at its edge"></a>
 <br>
 <b>16. Murmuration</b>
 <br>
@@ -64,10 +64,10 @@ Fly a falcon into a flock of four thousand starlings and watch it split, wheel a
 <br>
 <sub>Made by Claude Fable 5.2 in Claude Code</sub>
 <br>
-<a href="https://highsierralabs.github.io/End_of_week_challenge/murmuration/"><b>Try it</b></a> &middot; <a href="Murmuration/README.md">Behind the build</a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/murmuration/"><b>Try it</b></a> &middot; <a href="Murmuration/README.md">Behind the build</a>
 </td>
 <td width="50%" valign="top">
-<a href="https://highsierralabs.github.io/End_of_week_challenge/keylight/"><img src="Keylight/docs/screenshots/card.jpg" alt="A mechanical keyboard glows blue and hot pink against a striped sunset and a purple city skyline"></a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/keylight/"><img src="Keylight/docs/screenshots/card.jpg" alt="A mechanical keyboard glows blue and hot pink against a striped sunset and a purple city skyline"></a>
 <br>
 <b>15. Keylight</b>
 <br>
@@ -75,12 +75,12 @@ Choreograph a neon keyboard to an original synthwave track or your own music, th
 <br>
 <sub>Made by GPT-6.2-Astra in Codex</sub>
 <br>
-<a href="https://highsierralabs.github.io/End_of_week_challenge/keylight/"><b>Try it</b></a> &middot; <a href="Keylight/README.md">Behind the build</a>
+<a href="https://cybernavskyi.github.io/End_of_week_challenge/keylight/"><b>Try it</b></a> &middot; <a href="Keylight/README.md">Behind the build</a>
 </td>
 </tr>
 </table>
 
-The 4 newest of 18 builds are shown. **[Browse the full series](https://highsierralabs.github.io/End_of_week_challenge/)**
+The 4 newest of 18 builds are shown. **[Browse the full series](https://cybernavskyi.github.io/End_of_week_challenge/)**
 <!-- END builds -->
 
 ## How it works
