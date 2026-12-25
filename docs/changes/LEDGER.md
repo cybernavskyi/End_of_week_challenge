@@ -611,3 +611,4 @@
 | EOWC-REL-20261218-016 | Release Unfold: cut a solid open, watch it unfold, print its net. |
 | EOWC-CHG-20261225-001 | Fork setup: owner name and README links point to this fork |
 | EOWC-FIX-20261225-002 | Endpaper: the smoke test drags the brush slowly enough on a fast machine |
+| EOWC-CHG-20261225-003 | Soapway: design, plans, shared types and scaffold |
