@@ -122,7 +122,8 @@ Each junction moves along the sum of the unit vectors of its films (the pull of 
 little inertia so the net wobbles. Rules at small distances, each with hysteresis so nothing chatters:
 a junction reaching a pin merges when the other two films pull less than the one it lost (|u1+u2| <= 1); two films at a
 pin closer than 120 degrees zip (|u1+u2| > 1); two junctions touching swap to the pairing that pulls hardest.
-A film touching a thorn bursts. A junction left with two films straightens into one; with one, that film goes too.
+A film touching a thorn bursts. A pulled film ends at the first pin or film it touches, and two films that drift
+across each other join there, so no two films ever cross at rest. A junction left with two films straightens into one; with one, that film goes too.
 Rest is therefore a locally shortest tree: every angle at least 120 degrees, every junction exactly 120.
 
 ### The solver (`steiner.ts`)

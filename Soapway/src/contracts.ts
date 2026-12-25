@@ -116,6 +116,8 @@ export interface SoapNetApi {
   readonly pearlsJoined: number;
   /** nearest pin or film within radius of p; a pin wins over a film */
   anchorAt(p: Vec2, radius: number): Anchor | null;
+  /** where a film pulled from one anchor towards another really ends: the first pin or film it touches */
+  aim(from: Anchor, to: Anchor): Anchor;
   /** would this draw close a ring (and so burst a film)? No change is made. */
   closesRing(from: Anchor, to: Anchor): boolean;
   draw(from: Anchor, to: Anchor): DrawResult;

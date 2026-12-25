@@ -614,3 +614,4 @@
 | EOWC-CHG-20261225-003 | Soapway: design, plans, shared types and scaffold |
 | EOWC-CHG-20261225-004 | Fork setup: the 18 example builds removed at the owner's direction |
 | EOWC-CHG-20261225-005 | Soapway: the scene, soap films, pins, tray, bubbles and four themes |
+| EOWC-CHG-20261225-006 | Soapway: the soap, the exact solver and the board maker, with tests |
