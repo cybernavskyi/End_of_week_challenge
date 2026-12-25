@@ -39,7 +39,7 @@ waste can, and that ends the run.
 5% (1), rough above (0).
 
 **The run.** 12 boards in three waters of four. After each board choose one of 2 doors: plain, thorns (dry discs that
-burst any film touching them; +1 pearl), pearls (optional pins that pay a pearl each if joined, but their soap is waste),
+burst any film touching them; +1 pearl), pearls (optional pins that pay two pearls each if joined, but their soap is waste),
 a shop, or a spring (+2 soap). Shops and springs are not boards. Boards 4, 8 and 12 are bosses: more pins, thorns and
 a pearl pin at once; the only door before one is the boss. A boss pays +3 pearls and a charm, one of three. Pins grow
 from 3 to 9 along the run.

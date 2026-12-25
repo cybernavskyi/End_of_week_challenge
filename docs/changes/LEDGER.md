@@ -616,3 +616,4 @@
 | EOWC-CHG-20261225-005 | Soapway: the scene, soap films, pins, tray, bubbles and four themes |
 | EOWC-CHG-20261225-006 | Soapway: the soap, the exact solver and the board maker, with tests |
 | EOWC-CHG-20261225-007 | Soapway: a light for each water, a steeper camera on phones, pins that move by hand |
+| EOWC-CHG-20261225-008 | Soapway: the run, charms, doors, shop and the workshop, with a balance bot |

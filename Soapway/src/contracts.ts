@@ -207,6 +207,8 @@ export interface RunState {
   /** all pearls earned this run, banked when it ends */
   earned: number;
   charms: CharmId[];
+  /** charms that can turn up in this run, as unlocked when it began; without it the starting eight */
+  pool?: CharmId[];
   windUsed: boolean;
   /** permanent free pops per board from the workshop */
   freePops: number;
