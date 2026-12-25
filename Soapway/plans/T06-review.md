@@ -1,5 +1,5 @@
 # T06 Findings of the visitor and the reviewer
-Status: in progress. Owns no paths; each finding is fixed by the plan that owns the code.
+Status: done. Owns no paths; each finding is fixed by the plan that owns the code.
 
 Visitor, 14:06, first version:
 
@@ -19,3 +19,17 @@ Visitor, 14:06, first version:
 | 12, 13 | Russian and Ukrainian wording | accepted |
 | 14 | Small panels on large screens | accepted |
 | 15 | Focus after dialogs, Tab on the title | accepted; the Back button is left alone |
+
+Code reviewer, 14:17: approved, no blocker.
+
+| # | Finding | Verdict |
+|---|---|---|
+| 1 | Giving up on the card of board 12 records a win as a loss | accepted |
+| 2 | Leaving a board refunds every burst | accepted (visitor 6) |
+| 3 | One abandoned run ends the lessons for good | accepted |
+| 4 | A second tab overwrites the workshop | accepted |
+| 5 | A release that never arrives leaves a film on the cursor | accepted |
+| 6 | The chosen door's board waits behind the others | accepted |
+| 7 | Focus lost after closing the workshop | accepted |
+| 8 | Some boards miss their own `minGap` | rejected: the gap is a wish, the best of 160 tries is dealt, and more tries would make phones wait |
+| 9 | No test for these paths | accepted: smoke test |

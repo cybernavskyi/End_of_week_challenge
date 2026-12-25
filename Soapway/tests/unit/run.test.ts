@@ -15,7 +15,7 @@ function frozen<X>(x: X): X {
   return x;
 }
 
-const veteran = (more: Partial<Meta> = {}): Meta => frozen({ ...newMeta(), runs: 5, ...more });
+const veteran = (more: Partial<Meta> = {}): Meta => frozen({ ...newMeta(), runs: 5, bestStep: 12, ...more });
 const start = (more: Partial<RunState> = {}, meta = veteran(), seed = 7): RunState => frozen({ ...newRun(meta, seed, 0), ...more });
 const withCharms = (charms: CharmId[], more: Partial<RunState> = {}): RunState => start({ charms, ...more });
 const finish = (run: RunState, waste = 0.5, pearlsJoined = 0, best = 20): RunState =>
@@ -59,6 +59,13 @@ describe('the start', () => {
     }
     expect(run.phase).toBe('doors');
     expect(run.doors.map((d) => d.kind)).toEqual(['boss']);
+  });
+
+  it('deals the lessons again until the third board was once finished', () => {
+    const lessonFor = (bestStep: number): string | undefined => newRun({ ...newMeta(), runs: 4, bestStep }, 9, 0).door!.spec!.lesson;
+    expect(lessonFor(0)).toBe('three');
+    expect(lessonFor(2)).toBe('three');
+    expect(lessonFor(3)).toBeUndefined();
   });
 
   it('has no lessons later', () => {

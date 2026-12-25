@@ -61,7 +61,7 @@ export function newRun(meta: Meta, seed: number, depth: number): RunState {
     streak: 0,
     pool: T.CHARMS.filter((c) => meta.charms.includes(c)),
   };
-  run.door = meta.runs === 0 ? lessonDoor(run, 0) : boardDoor(run, 'plain');
+  run.door = meta.bestStep < LESSONS.length ? lessonDoor(run, 0) : boardDoor(run, 'plain');
   if (meta.upgrades.head > 0) {
     const offer = drawOffer(run);
     if (offer.length > 0) return { ...run, phase: 'charm', offer } as RunState;

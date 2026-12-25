@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Soapway: find the shortest net of soap</title>
+    <meta name="description" content="A roguelite about soap films that pull themselves into the shortest network they can find." />
+    <meta name="theme-color" content="#c9f0ee" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke='%230e3b47' stroke-width='3'%3E%3Cpath d='M9 10l9 14m0 0L9 38m9-14h13m0 0l8-14m-8 14l8 14' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M9 10l9 14m0 0L9 38m9-14h13m0 0l8-14m-8 14l8 14' stroke='%235fd3cf' stroke-width='4' stroke-linecap='round'/%3E%3Cg fill='%23ff8a73'%3E%3Ccircle cx='9' cy='10' r='6'/%3E%3Ccircle cx='9' cy='38' r='6'/%3E%3Ccircle cx='39' cy='10' r='6'/%3E%3Ccircle cx='39' cy='38' r='6'/%3E%3C/g%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <canvas id="tray" tabindex="0" role="application"></canvas>
+      </div>
+      <div id="fx" aria-hidden="true"></div>
+      <div id="live" class="sr-only" aria-live="polite" role="status"></div>
+    </div>
+    <noscript>Soapway is a game and needs JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
